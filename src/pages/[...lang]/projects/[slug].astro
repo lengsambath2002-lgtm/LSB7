@@ -1,0 +1,21 @@
+---
+import Base from '../../../layouts/Base.astro';
+import ProjectView from '../../../components/ProjectView.astro';
+import { ui } from '../../../site';
+import { href, langOf, notFound } from '../../../lib';
+import { getProject } from '../../../projects';
+export const prerender = false;
+const lang = langOf(Astro.params.lang);
+const slug = Astro.params.slug;
+if (!lang || !slug) return notFound();
+const { project, problem } = await getProject(slug);
+if (!problem && !project?.[lang].title) return notFound();
+if (problem) Astro.response.status = 503;
+const t = ui[lang];
+const path = `projects/${slug}/`;
+const translated = !!project?.[lang === 'en' ? 'ko' : 'en'].title;
+---
+<Base lang={lang} title={project?.[lang].title ?? t.projects} description={project?.[lang].summary || undefined} image={project?.images[0]?.src} path={path} otherPath={translated ? path : 'projects/'} hasTranslation={translated}>
+  {project ? <ProjectView project={project} lang={lang} /> : <p class="muted">{t.projectsDown}</p>}
+  <p class="back"><a href={href(lang, 'projects/')}>{t.allProjects}</a></p>
+</Base>

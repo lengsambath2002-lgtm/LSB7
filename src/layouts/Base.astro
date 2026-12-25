@@ -5,9 +5,9 @@ import { site, ui, type Lang } from '../site';
 import { href } from '../lib';
 import { sectionsFor } from '../sections';
 
-interface Props { lang: Lang; title?: string; description?: string; path?: string; otherPath?: string; hasTranslation?: boolean }
+interface Props { lang: Lang; title?: string; description?: string; image?: string; path?: string; otherPath?: string; hasTranslation?: boolean }
 // `path` is this page without its language prefix; `otherPath` is where the language switch goes.
-const { lang, title, description = site.intro[lang], path = '', otherPath = path, hasTranslation = true } = Astro.props;
+const { lang, title, description = site.intro[lang], image, path = '', otherPath = path, hasTranslation = true } = Astro.props;
 const t = ui[lang];
 const other: Lang = lang === 'en' ? 'ko' : 'en';
 const abs = (l: Lang) => new URL(href(l, path), Astro.site).href;
@@ -27,6 +27,7 @@ const inOther = !section || (await sectionsFor(other)).includes(section);
     <meta name="description" content={description} />
     <meta property="og:title" content={title ?? site.name[lang]} />
     <meta property="og:description" content={description} />
+    {image && <meta property="og:image" content={image} />}
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="canonical" href={abs(lang)} />
     {hasTranslation && inOther && <link rel="alternate" hreflang={lang} href={abs(lang)} />}

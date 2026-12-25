@@ -1,5 +1,7 @@
 import { createClient } from '@supabase/supabase-js';
 import { langs, type Category, type Lang } from '../site';
+import { isPicture, uploadImage } from './images';
+import { projectEditor } from './projects';
 
 interface Row { id: string; lang: Lang; slug: string; title: string; description: string; body: string; category: Category; date: string; draft: boolean }
 interface Text { id?: string; title: string; description: string; body: string }
@@ -16,8 +18,12 @@ const say = (text = '', error = false) => {
   $('message').classList.toggle('error', error);
   if (text) $('message').scrollIntoView({ block: 'nearest' });
 };
-const show = (id: 'login' | 'list' | 'editor') => {
-  for (const s of ['login', 'list', 'editor']) $(s).hidden = s !== id;
+const sections = ['login', 'list', 'editor', 'projects', 'project'] as const;
+const show = (id: (typeof sections)[number]) => {
+  for (const s of sections) $(s).hidden = s !== id;
+  $('kinds').hidden = id !== 'list' && id !== 'projects';
+  $('show-posts').setAttribute('aria-pressed', String(id === 'list'));
+  $('show-projects').setAttribute('aria-pressed', String(id === 'projects'));
   $('sign-out').hidden = id === 'login';
 };
 
@@ -28,16 +34,17 @@ if (!url || !key) {
 }
 
 function start(url: string, key: string) {
-  const supabase = createClient(url, key);
+  const supabase = createClient(url, key, { auth: { flowType: 'pkce' } });
   let rows: Row[] = [];
   let texts: Record<Lang, Text>;
   let lang: Lang = 'en';
   let wasPublished = false;
-  let changed = false;
+  const unsaved = { yes: false };
   let busy = false;
 
   const blank = (): Text => ({ title: '', description: '', body: '' });
   const hasText = (t: Text) => !!(t.title.trim() || t.description.trim() || t.body.trim());
+  const tidy = (s: string) => s.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 80).replace(/-+$/, '');
   const today = () => new Date().toLocaleDateString('en-CA');
 
   /** Runs one action at a time and shows any failure in plain words. */
@@ -59,12 +66,31 @@ function start(url: string, key: string) {
   }
   const check = (error: { message: string; code?: string } | null) => {
     if (!error) return;
-    if (error.code === '23505') throw new Error('Another post already uses this web address. Please choose a different one.');
+    if (error.code === '23505') throw new Error('Something else already uses this web address. Please choose a different one.');
     if (error.code === '42501') throw new Error('Supabase refused the change. Sign out, sign in again and retry.');
     throw new Error(`That didn’t work: ${error.message}`);
   };
 
   // ---- Sign in ----
+  /** The Google button shows only once Google is switched on in Supabase. */
+  async function offerGoogle() {
+    const settings = await fetch(`${url}/auth/v1/settings`, { headers: { apikey: key } }).then((res) => res.json()).catch(() => null);
+    $('google-box').hidden = !settings?.external?.google;
+  }
+  $('google').addEventListener('click', () => run('Opening Google…', async () => {
+    const { error } = await supabase.auth.signInWithOAuth({
+      provider: 'google',
+      options: { redirectTo: `${location.origin}/admin/`, queryParams: { prompt: 'select_account' } },
+    });
+    if (error) throw new Error(`Couldn’t open Google: ${error.message}`);
+  }));
+  /** Google sends people back here with the reason when signing in fails. */
+  function returnedError() {
+    const params = new URLSearchParams(location.search || location.hash.slice(1));
+    const reason = params.get('error_description') ?? params.get('error');
+    if (reason) history.replaceState(null, '', location.pathname);
+    return reason;
+  }
   async function enter() {
     const { data: { session } } = await supabase.auth.getSession();
     if (!session) { show('login'); return; }
@@ -91,8 +117,9 @@ function start(url: string, key: string) {
   $('sign-out').addEventListener('click', () => leave() && run('Signing out…', async () => {
     await supabase.auth.signOut({ scope: 'local' });
     rows = [];
-    changed = false;
+    unsaved.yes = false;
     $('posts').replaceChildren();
+    projects.clear();
     show('login');
     say();
   }));
@@ -117,7 +144,7 @@ function start(url: string, key: string) {
       return li;
     });
     $('posts').replaceChildren(...items);
-    changed = false;
+    unsaved.yes = false;
     show('list');
     say(message || (items.length ? '' : 'No posts yet. Choose New post to write one.'));
   }
@@ -137,7 +164,7 @@ function start(url: string, key: string) {
     $('draft').textContent = wasPublished ? 'Unpublish' : 'Save as draft';
     $('delete').hidden = !first;
     $('delete').textContent = 'Delete';
-    changed = false;
+    unsaved.yes = false;
     say();
     show('editor');
     setLang(group.some((r) => r.lang === 'en') || !first ? 'en' : 'ko');
@@ -156,20 +183,20 @@ function start(url: string, key: string) {
     setPreview(false);
   }
   const keep = () => { for (const name of ['title', 'description', 'body'] as const) texts[lang][name] = field(name).value; };
-  editor.addEventListener('input', () => { keep(); changed = true; });
+  editor.addEventListener('input', () => { keep(); unsaved.yes = true; });
   for (const b of editor.querySelectorAll<HTMLButtonElement>('[data-lang]')) b.addEventListener('click', () => setLang(b.dataset.lang as Lang));
 
   /** Asks for a second click before unsaved text is dropped. */
   let warned = 0;
   function leave() {
-    if (!changed || Date.now() - warned < 6000) return true;
+    if (!unsaved.yes || Date.now() - warned < 6000) return true;
     warned = Date.now();
     say('You have unsaved changes. Click again to leave without saving.', true);
     return false;
   }
   $('new').addEventListener('click', () => openEditor());
   $('back').addEventListener('click', () => leave() && run('Loading…', () => openList()));
-  addEventListener('beforeunload', (event) => { if (changed) event.preventDefault(); });
+  addEventListener('beforeunload', (event) => { if (unsaved.yes) event.preventDefault(); });
 
   function setPreview(on: boolean) {
     $('preview').hidden = !on;
@@ -191,21 +218,6 @@ function start(url: string, key: string) {
   });
 
   // ---- Images ----
-  /** Redraws the picture at web size. This also drops hidden data such as where it was taken. */
-  async function shrink(file: File): Promise<Blob> {
-    const picture = await createImageBitmap(file, { imageOrientation: 'from-image' }).catch(() => {
-      throw new Error(`“${file.name}” can’t be opened here. Please save it as a JPG or PNG and try again.`);
-    });
-    const scale = Math.min(1, 1600 / Math.max(picture.width, picture.height));
-    const canvas = document.createElement('canvas');
-    canvas.width = Math.max(1, Math.round(picture.width * scale));
-    canvas.height = Math.max(1, Math.round(picture.height * scale));
-    canvas.getContext('2d')!.drawImage(picture, 0, 0, canvas.width, canvas.height);
-    picture.close();
-    const blob = await new Promise<Blob | null>((done) => canvas.toBlob(done, 'image/webp', 0.85));
-    if (!blob) throw new Error(`“${file.name}” couldn’t be prepared for upload.`);
-    return blob;
-  }
   function insert(text: string, select: string) {
     const before = body.value.slice(0, body.selectionStart).trimEnd();
     const after = body.value.slice(body.selectionEnd).trimStart();
@@ -215,22 +227,20 @@ function start(url: string, key: string) {
     body.focus();
     body.setSelectionRange(at, at + select.length);
     keep();
-    changed = true;
+    unsaved.yes = true;
   }
   function upload(files: File[]) {
-    const pictures = files.filter((f) => f.type.startsWith('image/') || /\.(heic|heif)$/i.test(f.name));
+    const pictures = files.filter(isPicture);
     if (!pictures.length) return;
     run('Uploading…', async () => {
       setPreview(false);
       for (const [i, file] of pictures.entries()) {
         if (pictures.length > 1) say(`Uploading ${i + 1} of ${pictures.length}…`);
-        const blob = await shrink(file);
-        const path = `${today().slice(0, 7)}/${crypto.randomUUID()}.${blob.type.split('/')[1]}`;
-        const { error } = await supabase.storage.from('images').upload(path, blob, { contentType: blob.type, cacheControl: '31536000' });
-        if (error) throw new Error(`“${file.name}” didn’t upload: ${error.message}`);
+        const { src } = await uploadImage(supabase, file);
         const describe = lang === 'ko' ? '사진 설명' : 'Describe this picture';
-        insert(`![${describe}](${supabase.storage.from('images').getPublicUrl(path).data.publicUrl})`, describe);
-        if (i < pictures.length - 1) body.setSelectionRange(body.value.indexOf(path) + path.length + 1, body.value.indexOf(path) + path.length + 1);
+        insert(`![${describe}](${src})`, describe);
+        const end = body.value.indexOf(src) + src.length + 1;
+        if (i < pictures.length - 1) body.setSelectionRange(end, end);
       }
       say('Image added. Type a short description over the selected words.');
     });
@@ -261,12 +271,11 @@ function start(url: string, key: string) {
       const untitled = written.find((l) => !texts[l].title.trim());
       if (untitled) { setLang(untitled); throw new Error(`Add a title to the ${untitled === 'en' ? 'English' : 'Korean'} version.`); }
 
-      const tidy = (s: string) => s.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 80).replace(/-+$/, '');
       const slug = tidy(field('slug').value) || tidy(texts.en.title) || `post-${today()}`;
       field('slug').value = slug;
       const ids = langs.map((l) => texts[l].id);
       const taken = rows.some((r) => r.slug === slug && !ids.includes(r.id));
-      if (taken) throw new Error('Another post already uses this web address. Please choose a different one.');
+      if (taken) throw new Error('Something else already uses this web address. Please choose a different one.');
 
       const shared = { slug, category: field('category').value, date: field('date').value, draft };
       for (const l of written) {
@@ -300,5 +309,15 @@ function start(url: string, key: string) {
     });
   });
 
-  run('Loading…', async () => { say(); await enter(); });
+  const projects = projectEditor({ supabase, unsaved, run, say, show, check, tidy, leave });
+  $('show-posts').addEventListener('click', () => run('Loading…', () => openList()));
+  $('show-projects').addEventListener('click', () => run('Loading…', () => projects.openList()));
+
+  offerGoogle();
+  run('Loading…', async () => {
+    const reason = returnedError();
+    say();
+    await enter();
+    if (reason) throw new Error(`Google sign-in didn’t work: ${reason}`);
+  });
 }

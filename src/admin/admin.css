@@ -34,3 +34,14 @@ button.danger { margin-left: auto; color: var(--danger); border-color: currentCo
 #preview { min-height: 16rem; padding: 1rem; border: 1px solid var(--line); border-radius: 6px; max-width: none; }
 .posts button { min-height: 0; padding: 0; border: 0; background: none; color: inherit; text-align: left; font-size: 1.125rem; }
 .posts button:hover { color: var(--accent); }
+#kinds { margin-bottom: 2rem; }
+.or { margin: 0; text-align: center; }
+fieldset { margin: 0; padding: 0; border: 0; min-width: 0; }
+legend { padding: 0; margin-bottom: .5rem; font-size: .9375rem; font-weight: 600; }
+.thumbs { list-style: none; margin: 0; padding: 0; display: grid; gap: 1.25rem; }
+.thumbs:empty { display: none; }
+.thumbs li { display: grid; grid-template-columns: 10rem 1fr; gap: 1rem; align-items: start; }
+.thumbs img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; border: 1px solid var(--line); border-radius: 6px; }
+summary { cursor: pointer; font-weight: 600; font-size: .9375rem; padding: .5rem 0; }
+details > label, details > .row { margin-top: 1.25rem; }
+@media (max-width: 40rem) { .thumbs li { grid-template-columns: 1fr; } }

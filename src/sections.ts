@@ -5,7 +5,7 @@ export type Section = 'posts' | 'projects' | 'photos' | 'about';
 
 /** Whether a section has something to show. Empty ones get no page and no menu link. */
 export async function hasSection(section: Section, lang: Lang): Promise<boolean> {
-  if (section === 'posts') return true;
+  if (section === 'posts' || section === 'projects') return true;
   if (section === 'about') {
     const page = await getEntry('pages', `${lang}/about`);
     return !!page && !page.data.hidden;

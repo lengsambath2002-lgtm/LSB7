@@ -20,7 +20,7 @@ English is at `/`, Korean at `/ko/`. Posts are stored in Supabase; everything el
 | Use a picture in a post | Choose Upload image in the editor, or drop or paste a picture into the text |
 | Change name, intro, links | `src/site.ts` |
 | Show and edit About | Delete the `hidden: true` line in `src/content/pages/en/about.md` and `ko/about.md`, then write your text |
-| Edit projects | `src/content/projects/projects.yaml` |
+| Add or edit a project | Sign in at `/admin/` and choose Projects |
 | Add to the Photos page | Put files in `src/content/photos/` and list them in `photos.yaml`. The page appears once there is a photo |
 | Change colors | The top of `src/styles/global.css` |
 

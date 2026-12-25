@@ -1,8 +1,0 @@
-# Add a project by copying a block. "url" is optional.
-- id: this-blog
-  order: 1
-  year: "2026"
-  title: { en: This blog, ko: 이 블로그 }
-  description:
-    en: A two-language blog built with Astro and Supabase.
-    ko: Astro와 Supabase로 만든 두 언어 블로그입니다.

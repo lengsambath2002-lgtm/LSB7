@@ -12,7 +12,7 @@ export interface Post extends PostSummary { body: string }
 export type Problem = 'setup' | 'down';
 
 let client: SupabaseClient | undefined;
-function db() {
+export function db() {
   if (!SUPABASE_URL || !SUPABASE_PUBLISHABLE_KEY) return undefined;
   return (client ??= createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, { auth: { persistSession: false } }));
 }

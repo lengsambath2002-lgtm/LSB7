@@ -1,0 +1,51 @@
+---
+import { site, ui, type Lang } from '../site';
+import { renderMarkdown } from '../posts';
+import type { Project } from '../projects';
+interface Props { project: Project; lang: Lang }
+const { project: p, lang } = Astro.props;
+const t = ui[lang];
+const text = p[lang];
+const [cover, ...more] = p.images;
+const sections = await Promise.all((['problem', 'work', 'result'] as const)
+  .filter((key) => text[key]?.trim())
+  .map(async (key) => ({ key, html: await renderMarkdown(text[key]!) })));
+---
+<article class="project">
+  <header>
+    <h1>{text.title}</h1>
+    {text.summary && <p class="lead">{text.summary}</p>}
+    {(text.client || p.year) && (
+      <dl class="facts">
+        {text.client && <div><dt>{t.client}</dt><dd>{text.client}</dd></div>}
+        {p.year && <div><dt>{t.year}</dt><dd>{p.year}</dd></div>}
+      </dl>
+    )}
+    {p.url && <a class="button" href={p.url}>{t.visit}</a>}
+  </header>
+  {cover && <img class="cover" src={cover.src} width={cover.w} height={cover.h} alt={cover.alt[lang] ?? ''} />}
+  {sections.map((s) => (
+    <section class:list={['part', s.key]}>
+      <h2>{t[s.key]}</h2>
+      <div class="prose" set:html={s.html} />
+    </section>
+  ))}
+  {text.quote && (
+    <figure class="quote">
+      <blockquote>{text.quote}</blockquote>
+      {text.quote_by && <figcaption class="muted">{text.quote_by}</figcaption>}
+    </figure>
+  )}
+  {more.length > 0 && (
+    <div class="shots">
+      {more.map((i) => <img src={i.src} width={i.w} height={i.h} alt={i.alt[lang] ?? ''} loading="lazy" />)}
+    </div>
+  )}
+  {p.tech && <p class="muted">{t.builtWith}: {p.tech}</p>}
+  {site.links.length > 0 && (
+    <aside class="contact">
+      <p>{t.contact}</p>
+      {site.links.map((l) => <a class="button" href={l.url}>{l.label}</a>)}
+    </aside>
+  )}
+</article>

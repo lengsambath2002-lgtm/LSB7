@@ -79,6 +79,33 @@ h1 + .prose { margin-top: 1.5rem; }
 .prose :is(th, td) { text-align: left; padding: .5rem 1.25rem .5rem 0; border-bottom: 1px solid var(--line); }
 .back { margin-top: 3.5rem; }
 
+.projects { list-style: none; margin: 2.5rem 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); gap: 3rem 2rem; }
+.projects h2 { font-size: 1.25rem; }
+.projects h2 a { text-decoration: none; }
+.projects p { margin: .35rem 0 0; color: var(--muted); max-width: 34em; }
+.projects .shot { display: block; margin-bottom: 1rem; }
+.projects .shot img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; object-position: top; border: 1px solid var(--line); border-radius: 8px; }
+.project .lead { font-size: 1.25rem; line-height: 1.6; margin: .75rem 0 0; max-width: 32em; }
+.facts { display: flex; flex-wrap: wrap; gap: .75rem 2.5rem; margin: 1.5rem 0 0; }
+.facts dt { color: var(--muted); font-size: .875rem; }
+.facts dd { margin: 0; }
+.button { display: inline-block; margin-top: 1.5rem; padding: .6rem 1.25rem; border-radius: 6px; background: var(--accent); color: var(--bg); font-weight: 600; text-decoration: none; }
+.button:hover { color: var(--bg); filter: brightness(1.1); }
+.project .cover { margin-top: 2.5rem; border: 1px solid var(--line); border-radius: 8px; }
+.part { margin-top: 3rem; }
+.part h2 { font-size: 1.375rem; margin-bottom: .75rem; }
+.part.result { background: var(--soft); border-radius: 8px; padding: 1.5rem clamp(1.25rem, 4vw, 2rem); }
+.part .prose > :last-child { margin-bottom: 0; }
+.quote { margin: 3rem 0 0; max-width: 34rem; }
+.quote blockquote { margin: 0; font-size: 1.25rem; line-height: 1.6; white-space: pre-line; }
+.quote figcaption { margin-top: .75rem; }
+.shots { display: grid; gap: 1.5rem; margin-top: 3rem; }
+.shots img { border: 1px solid var(--line); border-radius: 8px; }
+.shots + .muted, .part + .muted, .quote + .muted, .cover + .muted, .project > header + .muted { margin-top: 2.5rem; }
+.contact { margin-top: 3rem; padding-top: 2rem; border-top: 1px solid var(--line); }
+.contact p { font-size: 1.25rem; font-weight: 600; margin: 0; }
+.contact .button { margin-right: .75rem; }
+
 footer { display: flex; flex-wrap: wrap; gap: .5rem 1.25rem; padding: 1.5rem 0 2.5rem; border-top: 1px solid var(--line); color: var(--muted); font-size: .9375rem; }
 
 @media (max-width: 40rem) {

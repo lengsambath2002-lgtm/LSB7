@@ -1,0 +1,18 @@
+---
+// Shows an unsaved project exactly as visitors will see it. The editor posts the form here; nothing is stored.
+import Base from '../../layouts/Base.astro';
+import ProjectView from '../../components/ProjectView.astro';
+import { notFound } from '../../lib';
+import { isOwner } from '../../owner';
+import type { Project } from '../../projects';
+export const prerender = false;
+if (Astro.request.method !== 'POST') return notFound();
+const form = await Astro.request.formData();
+if (!(await isOwner(String(form.get('token') ?? '')))) return new Response('Please sign in again.', { status: 403 });
+const project = JSON.parse(String(form.get('project'))) as Project;
+const lang = form.get('lang') === 'ko' ? 'ko' : 'en';
+Astro.response.headers.set('cache-control', 'no-store');
+---
+<Base lang={lang} title={project[lang].title} path="projects/preview/" otherPath="projects/" hasTranslation={false}>
+  <ProjectView project={project} lang={lang} />
+</Base>
