@@ -1,0 +1,48 @@
+---
+import 'pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css';
+import '../styles/global.css';
+import { site, ui, type Lang } from '../site';
+import { href } from '../lib';
+
+interface Props { lang: Lang; title?: string; description?: string; path?: string; otherPath?: string; hasTranslation?: boolean }
+// `path` is this page without its language prefix; `otherPath` is where the language switch goes.
+const { lang, title, description = site.intro[lang], path = '', otherPath = path, hasTranslation = true } = Astro.props;
+const t = ui[lang];
+const other: Lang = lang === 'en' ? 'ko' : 'en';
+const abs = (l: Lang) => new URL(href(l, path), Astro.site).href;
+const fullTitle = title ? `${title} – ${site.name[lang]}` : site.name[lang];
+const nav = ['posts', 'projects', 'photos', 'about'] as const;
+---
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <meta property="og:title" content={title ?? site.name[lang]} />
+    <meta property="og:description" content={description} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="canonical" href={abs(lang)} />
+    {hasTranslation && <link rel="alternate" hreflang={lang} href={abs(lang)} />}
+    {hasTranslation && <link rel="alternate" hreflang={other} href={abs(other)} />}
+    <link rel="alternate" type="application/rss+xml" title={site.name[lang]} href={href(lang, 'rss.xml')} />
+  </head>
+  <body>
+    <a class="skip" href="#main">{t.skip}</a>
+    <header class="top">
+      <a class="name" href={href(lang)}>{site.name[lang]}</a>
+      <nav aria-label={t.menu}>
+        {nav.map((n) => <a href={href(lang, `${n}/`)} aria-current={path.startsWith(`${n}/`) ? 'page' : undefined}>{t[n]}</a>)}
+      </nav>
+      <a class="lang" href={href(other, otherPath)} lang={other} hreflang={other}>{t.switchTo}</a>
+    </header>
+    <main id="main"><slot /></main>
+    <footer>
+      <span>© {new Date().getFullYear()} {site.name[lang]}</span>
+      {site.links.map((l) => <a href={l.url}>{l.label}</a>)}
+      <a href={href(lang, 'rss.xml')}>RSS</a>
+    </footer>
+  </body>
+</html>

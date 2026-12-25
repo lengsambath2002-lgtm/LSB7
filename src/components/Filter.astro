@@ -1,0 +1,11 @@
+---
+import { categories, ui, type Lang, type Category } from '../site';
+import { href } from '../lib';
+interface Props { lang: Lang; current?: Category }
+const { lang, current } = Astro.props;
+const t = ui[lang];
+---
+<nav class="filter" aria-label={t.filter}>
+  <a href={href(lang, 'posts/')} aria-current={!current ? 'page' : undefined}>{t.all}</a>
+  {categories.map((c) => <a href={href(lang, `category/${c}/`)} aria-current={c === current ? 'page' : undefined}>{t[c]}</a>)}
+</nav>

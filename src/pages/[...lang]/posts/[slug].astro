@@ -1,0 +1,29 @@
+---
+import Base from '../../../layouts/Base.astro';
+import { ui } from '../../../site';
+import { formatDate, href, langOf, notFound } from '../../../lib';
+import { getPost, renderMarkdown } from '../../../posts';
+export const prerender = false;
+const lang = langOf(Astro.params.lang);
+const slug = Astro.params.slug;
+if (!lang || !slug) return notFound();
+const { post, translated, problem } = await getPost(lang, slug);
+if (!post && !problem) return notFound();
+if (problem) Astro.response.status = 503;
+const t = ui[lang];
+const path = `posts/${slug}/`;
+// Posts are written only by you, so HTML inside them is trusted.
+const html = post ? await renderMarkdown(post.body) : '';
+---
+<Base lang={lang} title={post?.title ?? t.posts} description={post?.description} path={path} otherPath={translated ? path : 'posts/'} hasTranslation={translated}>
+  {post ? (
+    <article>
+      <header class="post-head">
+        <h1>{post.title}</h1>
+        <p class="muted"><time datetime={post.date}>{formatDate(post.date, lang)}</time> <a href={href(lang, `category/${post.category}/`)}>{t[post.category]}</a></p>
+      </header>
+      <div class="prose" set:html={html} />
+    </article>
+  ) : <p class="muted">{t[problem ?? 'down']}</p>}
+  <p class="back"><a href={href(lang, 'posts/')}>{t.allPosts}</a></p>
+</Base>

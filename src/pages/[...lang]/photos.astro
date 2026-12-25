@@ -1,0 +1,21 @@
+---
+import { getCollection } from 'astro:content';
+import { Image } from 'astro:assets';
+import Base from '../../layouts/Base.astro';
+import { ui } from '../../site';
+import { langPaths } from '../../lib';
+export const getStaticPaths = langPaths;
+const { lang } = Astro.props;
+const photos = (await getCollection('photos')).sort((a, b) => a.data.order - b.data.order);
+---
+<Base lang={lang} title={ui[lang].photos} path="photos/">
+  <h1>{ui[lang].photos}</h1>
+  <div class="gallery">
+    {photos.map(({ data: p }) => (
+      <figure>
+        <Image src={p.image} alt={p.caption[lang]} width={Math.min(1000, p.image.width)} />
+        <figcaption class="muted">{p.caption[lang]}</figcaption>
+      </figure>
+    ))}
+  </div>
+</Base>

@@ -1,0 +1,13 @@
+# Put image files in this folder, then add a block for each one.
+- id: sample-1
+  order: 1
+  image: ./sample-1.jpg
+  caption: { en: Sample image. Hills in the morning, ko: 예시 이미지. 아침 언덕 }
+- id: sample-2
+  order: 2
+  image: ./sample-2.jpg
+  caption: { en: Sample image. Evening sea, ko: 예시 이미지. 저녁 바다 }
+- id: sample-3
+  order: 3
+  image: ./sample-3.jpg
+  caption: { en: Sample image. Night ridge, ko: 예시 이미지. 밤의 능선 }

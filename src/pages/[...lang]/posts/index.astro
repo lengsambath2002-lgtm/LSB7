@@ -1,0 +1,17 @@
+---
+import Base from '../../../layouts/Base.astro';
+import PostList from '../../../components/PostList.astro';
+import Filter from '../../../components/Filter.astro';
+import { ui } from '../../../site';
+import { langOf, notFound } from '../../../lib';
+import { getPosts } from '../../../posts';
+export const prerender = false;
+const lang = langOf(Astro.params.lang);
+if (!lang) return notFound();
+const { posts, problem } = await getPosts(lang);
+---
+<Base lang={lang} title={ui[lang].posts} path="posts/">
+  <h1>{ui[lang].posts}</h1>
+  <Filter lang={lang} />
+  <PostList posts={posts} problem={problem} lang={lang} />
+</Base>
