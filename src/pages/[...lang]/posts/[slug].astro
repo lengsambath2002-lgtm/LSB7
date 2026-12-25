@@ -15,7 +15,7 @@ const path = `posts/${slug}/`;
 // Posts are written only by you, so HTML inside them is trusted.
 const html = post ? await renderMarkdown(post.body) : '';
 ---
-<Base lang={lang} title={post?.title ?? t.posts} description={post?.description} path={path} otherPath={translated ? path : 'posts/'} hasTranslation={translated} icon={post?.category}>
+<Base lang={lang} title={post?.title ?? t.posts} description={post?.description} path={path} otherPath={translated ? path : 'posts/'} hasTranslation={translated}>
   {post ? (
     <article>
       <header>

@@ -13,7 +13,7 @@ const page = await getEntry('pages', `${lang}/about`);
 if (!page) throw new Error(`Missing src/content/pages/${lang}/about.md`);
 const { Content } = await render(page);
 ---
-<Base lang={lang} title={page.data.title} path="about/" icon="about">
+<Base lang={lang} title={page.data.title} path="about/">
   <h1>{page.data.title}</h1>
   <div class="prose"><Content /></div>
 </Base>

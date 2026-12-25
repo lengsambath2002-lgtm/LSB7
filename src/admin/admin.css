@@ -24,7 +24,6 @@ button.plain { border: 1px solid var(--line-strong); }
 :is(button.quiet, button.plain, .langs button, .crumbs button, #side button, #side a, .side-toggle, .menu summary, .menu button, #view):hover { background: var(--hover); }
 .danger { color: var(--danger) !important; }
 textarea { display: block; width: 100%; resize: none; field-sizing: content; }
-.emoji { flex: none; width: 1.375rem; text-align: center; }
 
 /* Sidebar */
 #side { position: sticky; top: 0; flex: none; width: var(--side); height: 100dvh; overflow-y: auto; display: flex; flex-direction: column; padding: .5rem; background: var(--soft); border-right: 1px solid var(--line); font-size: .875rem; }
@@ -170,6 +169,6 @@ textarea { display: block; width: 100%; resize: none; field-sizing: content; }
   .props :is(input, select, textarea), .thumbs input { font-size: 1rem; }
   .rows li { flex-wrap: wrap; gap: 0; padding-bottom: .5rem; }
   .rows .open { flex-basis: 100%; }
-  .rows .info { padding-left: 2.1rem; }
+  .rows .info { padding-left: .25rem; }
 }
 @media (prefers-reduced-motion: reduce) { #side { transition: none !important; } }

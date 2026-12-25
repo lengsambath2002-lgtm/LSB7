@@ -1,6 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { Project, ProjectImage, ProjectText } from '../projects';
-import { icons, langs, type Lang } from '../site';
+import { langs, type Lang } from '../site';
 import { $, drawItems } from './dom';
 import { isPicture, uploadImage } from './images';
 
@@ -38,7 +38,7 @@ export function projectEditor({ supabase, unsaved, run, say, show, check, tidy, 
   }
   function draw() {
     drawItems($('project-list'), $('side-projects'), rows.map((r) => ({
-      icon: icons.projects, title: r.en.title || r.ko.title || r.slug, date: r.year,
+      title: r.en.title || r.ko.title || r.slug, date: r.year,
       tags: langs.filter((l) => r[l].title).map((l) => l.toUpperCase()),
       draft: r.draft, current: r.id === id,
       open: () => { if (leave()) openEditor(r); },

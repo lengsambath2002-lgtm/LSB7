@@ -1,13 +1,13 @@
 ---
 import 'pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css';
 import '../styles/global.css';
-import { icons, site, ui, type Lang } from '../site';
+import { site, ui, type Lang } from '../site';
 import { href } from '../lib';
 import { sectionsFor } from '../sections';
 
-interface Props { lang: Lang; title?: string; description?: string; image?: string; path?: string; icon?: keyof typeof icons; otherPath?: string; hasTranslation?: boolean }
+interface Props { lang: Lang; title?: string; description?: string; image?: string; path?: string; otherPath?: string; hasTranslation?: boolean }
 // `path` is this page without its language prefix; `otherPath` is where the language switch goes.
-const { lang, title, description = site.intro[lang], image, path = '', icon, otherPath = path, hasTranslation = true } = Astro.props;
+const { lang, title, description = site.intro[lang], image, path = '', otherPath = path, hasTranslation = true } = Astro.props;
 const t = ui[lang];
 const other: Lang = lang === 'en' ? 'ko' : 'en';
 const abs = (l: Lang) => new URL(href(l, path), Astro.site).href;
@@ -37,16 +37,13 @@ const inOther = !section || (await sectionsFor(other)).includes(section);
   <body>
     <a class="skip" href="#main">{t.skip}</a>
     <header class="top">
-      <a class="name" href={href(lang)}><span class="badge" aria-hidden="true">{site.name[lang][0]}</span>{site.name[lang]}</a>
+      <a class="name" href={href(lang)}>{site.name[lang]}</a>
       <nav aria-label={t.menu}>
         {nav.map((n) => <a href={href(lang, `${n}/`)} aria-current={path.startsWith(`${n}/`) ? 'page' : undefined}>{t[n]}</a>)}
       </nav>
       <a class="lang" href={href(other, inOther ? otherPath : '')} lang={other} hreflang={other}>{t.switchTo}</a>
     </header>
-    <main id="main">
-      {icon && <span class="page-icon" aria-hidden="true">{icons[icon]}</span>}
-      <slot />
-    </main>
+    <main id="main"><slot /></main>
     <footer>
       <span>© {new Date().getFullYear()} {site.name[lang]}</span>
       {site.links.map((l) => <a href={l.url}>{l.label}</a>)}

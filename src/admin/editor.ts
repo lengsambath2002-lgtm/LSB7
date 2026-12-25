@@ -1,5 +1,5 @@
 import { createClient } from '@supabase/supabase-js';
-import { icons, langs, type Category, type Lang } from '../site';
+import { langs, type Category, type Lang } from '../site';
 import type { Blocks } from './blocks';
 import { $, drawItems } from './dom';
 import { isPicture, uploadImage } from './images';
@@ -146,7 +146,7 @@ function start(url: string, key: string) {
       const group = rows.filter((r) => r.slug === slug);
       const main = group.find((r) => r.lang === 'en') ?? group[0];
       return {
-        icon: icons[main.category], title: main.title || slug, date: main.date,
+        title: main.title || slug, date: main.date,
         tags: group.map((r) => r.lang.toUpperCase()).sort(),
         draft: group.every((r) => r.draft), current: slug === slugOpen,
         open: () => { if (leave()) openEditor(slug); },
@@ -187,7 +187,6 @@ function start(url: string, key: string) {
     field('slug').value = slug ?? '';
     $('crumb').textContent = group.length ? (group.find((r) => r.lang === 'en') ?? group[0]).title : 'New post';
     $('state').textContent = !group.length ? '' : wasPublished ? 'Published' : 'Draft';
-    $('icon').textContent = icons[field('category').value as Category];
     $('publish').textContent = wasPublished ? 'Update' : 'Publish';
     $('draft').textContent = wasPublished ? 'Unpublish' : 'Save as draft';
     $('more').hidden = !group.length;
@@ -249,7 +248,6 @@ function start(url: string, key: string) {
     keep();
   };
   editor.addEventListener('input', () => { keep(); unsaved.yes = true; });
-  field('category').addEventListener('change', () => { $('icon').textContent = icons[field('category').value as Category]; });
   field('title').addEventListener('keydown', (event) => {
     if (event.key === 'Enter' && !event.isComposing) { event.preventDefault(); blocks?.focus(); }
   });

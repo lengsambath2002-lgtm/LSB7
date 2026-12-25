@@ -1,6 +1,6 @@
 export const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 
-export interface Item { icon: string; title: string; tags: string[]; date: string; draft: boolean; current: boolean; open(): void }
+export interface Item { title: string; tags: string[]; date: string; draft: boolean; current: boolean; open(): void }
 
 const make = (tag: string, className: string, textContent = '') => Object.assign(document.createElement(tag), { className, textContent });
 
@@ -9,8 +9,7 @@ export function drawItems(list: HTMLElement, side: HTMLElement, items: Item[]) {
   const button = (item: Item) => {
     const b = make('button', 'open') as HTMLButtonElement;
     b.type = 'button';
-    b.append(make('span', 'emoji', item.icon), make('span', 'name', item.title));
-    b.firstElementChild!.setAttribute('aria-hidden', 'true');
+    b.append(make('span', 'name', item.title));
     b.addEventListener('click', item.open);
     return b;
   };

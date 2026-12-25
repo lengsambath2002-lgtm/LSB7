@@ -14,7 +14,7 @@ import '@milkdown/crepe/theme/common/toolbar.css';
 import '@milkdown/crepe/theme/common/table.css';
 import '../../admin/admin.css';
 import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from 'astro:env/server';
-import { categories, icons, site, ui } from '../../site';
+import { categories, site, ui } from '../../site';
 export const prerender = false;
 Astro.response.headers.set('cache-control', 'no-store');
 Astro.response.headers.set('x-frame-options', 'DENY');
@@ -31,7 +31,7 @@ Astro.response.headers.set('x-frame-options', 'DENY');
   </head>
   <body class="admin" data-url={SUPABASE_URL} data-key={SUPABASE_PUBLISHABLE_KEY}>
     <aside id="side" aria-label="Your pages" hidden>
-      <p class="owner"><span class="badge" aria-hidden="true">{site.name.en[0]}</span>{site.name.en}</p>
+      <p class="owner">{site.name.en}</p>
       <div class="group">
         <button id="show-posts" type="button">Posts</button>
         <button id="side-new" class="add" type="button" aria-label="New post" title="New post"><span class="i i-plus"></span></button>
@@ -66,7 +66,6 @@ Astro.response.headers.set('x-frame-options', 'DENY');
       <section id="list" hidden>
         <div class="topbar"><button class="side-toggle" type="button" aria-label="Show your pages"><span class="i i-menu"></span></button><span class="crumbs">Posts</span></div>
         <div class="page">
-          <span class="page-icon" aria-hidden="true">{icons.posts}</span>
           <div class="page-head"><h1>Posts</h1><button id="new" type="button">New post</button></div>
           <ul id="posts" class="rows"></ul>
         </div>
@@ -87,7 +86,6 @@ Astro.response.headers.set('x-frame-options', 'DENY');
           <details id="more" class="menu" hidden><summary aria-label="More"><span class="i i-more"></span></summary><div><button id="delete" class="danger" type="button">Delete</button></div></details>
         </div>
         <div class="page">
-          <span id="icon" class="page-icon" aria-hidden="true"></span>
           <textarea name="title" class="title" rows="1" maxlength="200" placeholder="Untitled" aria-label="Title"></textarea>
           <div class="props">
             <label><span><span class="i i-text"></span>Description</span><textarea name="description" rows="1" maxlength="300" placeholder="One sentence for the post list"></textarea></label>
@@ -108,7 +106,6 @@ Astro.response.headers.set('x-frame-options', 'DENY');
       <section id="projects" hidden>
         <div class="topbar"><button class="side-toggle" type="button" aria-label="Show your pages"><span class="i i-menu"></span></button><span class="crumbs">Projects</span></div>
         <div class="page">
-          <span class="page-icon" aria-hidden="true">{icons.projects}</span>
           <div class="page-head"><h1>Projects</h1><button id="p-new" type="button">New project</button></div>
           <ul id="project-list" class="rows"></ul>
         </div>
@@ -129,7 +126,6 @@ Astro.response.headers.set('x-frame-options', 'DENY');
           <details id="p-more" class="menu" hidden><summary aria-label="More"><span class="i i-more"></span></summary><div><button id="p-delete" class="danger" type="button">Delete</button></div></details>
         </div>
         <div class="page">
-          <span class="page-icon" aria-hidden="true">{icons.projects}</span>
           <textarea name="title" class="title" rows="1" maxlength="200" placeholder="Project name" aria-label="Project name"></textarea>
           <div class="props">
             <label><span><span class="i i-text"></span>In one sentence</span><textarea name="summary" rows="1" maxlength="300" placeholder="Guests can book a room from their phone at any time"></textarea></label>

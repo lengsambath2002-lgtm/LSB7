@@ -10,7 +10,7 @@ if (!lang) return notFound();
 const t = ui[lang];
 const { projects, problem } = await getProjects(lang);
 ---
-<Base lang={lang} title={t.projects} path="projects/" icon="projects">
+<Base lang={lang} title={t.projects} path="projects/">
   <h1>{t.projects}</h1>
   {projects.length === 0 && <p class="muted">{problem ? t.projectsDown : t.noProjects}</p>}
   <ProjectList projects={projects} lang={lang} />

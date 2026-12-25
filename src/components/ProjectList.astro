@@ -1,6 +1,6 @@
 ---
 import type { Project } from '../projects';
-import { icons, type Lang } from '../site';
+import type { Lang } from '../site';
 import { href } from '../lib';
 interface Props { projects: Project[]; lang: Lang; heading?: 'h2' | 'h3' }
 const { projects, lang, heading: H = 'h2' } = Astro.props;
@@ -10,7 +10,7 @@ const { projects, lang, heading: H = 'h2' } = Astro.props;
     const [cover] = p.images;
     return (
       <li>
-        <div class="shot" aria-hidden="true">{cover ? <img src={cover.src} width={cover.w} height={cover.h} alt="" loading={i > 1 ? 'lazy' : 'eager'} /> : icons.projects}</div>
+        {cover && <div class="shot" aria-hidden="true"><img src={cover.src} width={cover.w} height={cover.h} alt="" loading={i > 1 ? 'lazy' : 'eager'} /></div>}
         <div class="text">
           <H><a href={href(lang, `projects/${p.slug}/`)}>{p[lang].title}</a></H>
           {p[lang].summary && <p>{p[lang].summary}</p>}

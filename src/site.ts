@@ -2,8 +2,8 @@
 export const site = {
   name: { en: 'LENG SAMBATH', ko: '렝 썸빳' },
   intro: {
-    en: 'I write about everyday life, the code I work on, and the photos I take along the way.',
-    ko: '일상과 코드, 그리고 그 사이에 찍은 사진을 기록합니다.',
+    en: 'I’m a full-stack software engineer from Cambodia. I build websites and web applications, and write about code and everyday life.',
+    ko: '캄보디아 출신 풀스택 소프트웨어 엔지니어입니다. 웹사이트와 웹 애플리케이션을 만들고, 코드와 일상을 기록합니다.',
   },
   // Add your own, for example { label: 'GitHub', url: 'https://github.com/you' }
   links: [] as { label: string; url: string }[],
@@ -14,9 +14,6 @@ export type Lang = (typeof langs)[number];
 
 export const categories = ['life', 'tech', 'photo'] as const;
 export type Category = (typeof categories)[number];
-
-/** The small picture next to each page name. */
-export const icons = { home: '👋', posts: '📝', projects: '💼', photos: '📷', about: '🙂', life: '🌿', tech: '💻', photo: '📷' };
 
 export const ui = {
   en: {

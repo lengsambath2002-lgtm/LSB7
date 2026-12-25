@@ -13,7 +13,7 @@ export async function getStaticPaths() {
 const { lang } = Astro.props;
 const photos = (await getCollection('photos')).sort((a, b) => a.data.order - b.data.order);
 ---
-<Base lang={lang} title={ui[lang].photos} path="photos/" icon="photos">
+<Base lang={lang} title={ui[lang].photos} path="photos/">
   <h1>{ui[lang].photos}</h1>
   <div class="gallery">
     {photos.map(({ data: p }) => (
