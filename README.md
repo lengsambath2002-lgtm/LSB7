@@ -1,4 +1,6 @@
-# Personal blog
+# LSB7
+
+Live at https://lsb7.vercel.app
 
 English is at `/`, Korean at `/ko/`. Posts are stored in Supabase; everything else is in this folder.
 
