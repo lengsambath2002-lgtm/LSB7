@@ -11,7 +11,7 @@ const category = categories.find((c) => c === Astro.params.category);
 if (!lang || !category) return notFound();
 const { posts, problem } = await getPosts(lang, { category });
 ---
-<Base lang={lang} title={ui[lang][category]} path={`category/${category}/`}>
+<Base lang={lang} title={ui[lang][category]} path={`category/${category}/`} icon={category}>
   <h1>{ui[lang][category]}</h1>
   <Filter lang={lang} current={category} />
   <PostList posts={posts} problem={problem} lang={lang} />

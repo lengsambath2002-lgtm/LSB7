@@ -1,6 +1,6 @@
 ---
 import type { PostSummary, Problem } from '../posts';
-import { ui, type Lang } from '../site';
+import { icons, ui, type Lang } from '../site';
 import { formatDate, href } from '../lib';
 interface Props { posts: PostSummary[]; problem?: Problem; lang: Lang; heading?: 'h2' | 'h3' }
 const { posts, problem, lang, heading: H = 'h2' } = Astro.props;
@@ -10,12 +10,13 @@ const t = ui[lang];
   <ul class="posts">
     {posts.map((p) => (
       <li>
-        <time class="muted" datetime={p.date}>{formatDate(p.date, lang)}</time>
+        <span aria-hidden="true">{icons[p.category]}</span>
         <div>
           <H><a href={href(lang, `posts/${p.slug}/`)}>{p.title}</a></H>
-          <p>{p.description}</p>
+          {p.description && <p>{p.description}</p>}
         </div>
-        <span class="muted">{t[p.category]}</span>
+        <span class:list={['tag', p.category]}>{t[p.category]}</span>
+        <time class="muted" datetime={p.date}>{formatDate(p.date, lang)}</time>
       </li>
     ))}
   </ul>

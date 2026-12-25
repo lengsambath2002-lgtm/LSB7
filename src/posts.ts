@@ -52,8 +52,28 @@ export async function getPost(lang: Lang, slug: string): Promise<{ post?: Post; 
   }
 }
 
+interface Node { type: string; tagName?: string; value?: string; lang?: string | null; properties?: Record<string, unknown>; children?: Node[] }
+
+/** A picture on its own line shows its caption below it. */
+const captions = () => (tree: Node) => {
+  for (const node of tree.children ?? []) {
+    const inside = (node.children ?? []).filter((c) => c.type !== 'text' || c.value?.trim());
+    const [img] = inside;
+    if (node.tagName !== 'p' || inside.length !== 1 || img.tagName !== 'img' || !img.properties?.title) continue;
+    const { title, ...rest } = img.properties;
+    img.properties = { ...rest, alt: rest.alt || title };
+    node.tagName = 'figure';
+    node.children = [img, { type: 'element', tagName: 'figcaption', properties: {}, children: [{ type: 'text', value: String(title) }] }];
+  }
+};
+/** The editor writes names such as "TypeScript"; the colouring knows them in small letters. */
+const codeNames = () => function walk(node: Node) {
+  if (node.type === 'code' && node.lang) node.lang = node.lang.toLowerCase();
+  node.children?.forEach(walk);
+};
+
 let markdown: ReturnType<typeof createMarkdownProcessor> | undefined;
 export async function renderMarkdown(body: string) {
-  markdown ??= createMarkdownProcessor({ shikiConfig: { themes: { light: 'github-light', dark: 'github-dark' } } });
+  markdown ??= createMarkdownProcessor({ remarkPlugins: [codeNames as never], rehypePlugins: [captions as never], shikiConfig: { themes: { light: 'github-light', dark: 'github-dark' } } });
   return (await (await markdown).render(body)).code;
 }

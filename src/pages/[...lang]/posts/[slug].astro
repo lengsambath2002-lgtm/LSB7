@@ -15,12 +15,15 @@ const path = `posts/${slug}/`;
 // Posts are written only by you, so HTML inside them is trusted.
 const html = post ? await renderMarkdown(post.body) : '';
 ---
-<Base lang={lang} title={post?.title ?? t.posts} description={post?.description} path={path} otherPath={translated ? path : 'posts/'} hasTranslation={translated}>
+<Base lang={lang} title={post?.title ?? t.posts} description={post?.description} path={path} otherPath={translated ? path : 'posts/'} hasTranslation={translated} icon={post?.category}>
   {post ? (
     <article>
-      <header class="post-head">
+      <header>
         <h1>{post.title}</h1>
-        <p class="muted"><time datetime={post.date}>{formatDate(post.date, lang)}</time> <a href={href(lang, `category/${post.category}/`)}>{t[post.category]}</a></p>
+        <dl class="facts">
+          <dt>{t.date}</dt><dd><time datetime={post.date}>{formatDate(post.date, lang)}</time></dd>
+          <dt>{t.category}</dt><dd><a class:list={['tag', post.category]} href={href(lang, `category/${post.category}/`)}>{t[post.category]}</a></dd>
+        </dl>
       </header>
       <div class="prose" set:html={html} />
     </article>

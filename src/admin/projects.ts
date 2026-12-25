@@ -1,6 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { Project, ProjectImage, ProjectText } from '../projects';
-import { langs, type Lang } from '../site';
+import { icons, langs, type Lang } from '../site';
+import { $, drawItems } from './dom';
 import { isPicture, uploadImage } from './images';
 
 interface Row extends Project { id: string; position: number; draft: boolean }
@@ -14,12 +15,13 @@ interface Tools {
   check(error: { message: string; code?: string } | null): void;
   tidy(text: string): string;
   leave(): boolean;
+  /** Marks that no post is open any more. */
+  closePost(): void;
 }
 
-const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 const textFields = ['title', 'summary', 'client', 'problem', 'work', 'result', 'quote', 'quote_by'] as const;
 
-export function projectEditor({ supabase, unsaved, run, say, show, check, tidy, leave }: Tools) {
+export function projectEditor({ supabase, unsaved, run, say, show, check, tidy, leave, closePost }: Tools) {
   const form = $<HTMLFormElement>('project');
   const field = (name: string) => form.elements.namedItem(name) as HTMLInputElement;
   let rows: Row[] = [];
@@ -28,38 +30,43 @@ export function projectEditor({ supabase, unsaved, run, say, show, check, tidy, 
   let images: ProjectImage[] = [];
   let lang: Lang = 'en';
 
-  async function openList(message = '') {
+  async function load() {
     const { data, error } = await supabase.from('projects').select('*').order('position').order('created_at', { ascending: false });
     check(error);
     rows = (data ?? []) as Row[];
-    $('project-list').replaceChildren(...rows.map((r) => {
-      const li = document.createElement('li');
-      const place = Object.assign(document.createElement('span'), { className: 'muted', textContent: r.year });
-      const open = Object.assign(document.createElement('button'), { type: 'button', textContent: r.en.title || r.ko.title || r.slug });
-      open.addEventListener('click', () => openEditor(r));
-      const cell = document.createElement('div');
-      cell.append(open);
-      const written = langs.filter((l) => r[l].title).map((l) => l.toUpperCase()).join(' + ');
-      const info = Object.assign(document.createElement('span'), { className: 'muted', textContent: `${r.draft ? 'Draft' : 'Published'}, ${written}` });
-      li.append(place, cell, info);
-      return li;
-    }));
+    draw();
+  }
+  function draw() {
+    drawItems($('project-list'), $('side-projects'), rows.map((r) => ({
+      icon: icons.projects, title: r.en.title || r.ko.title || r.slug, date: r.year,
+      tags: langs.filter((l) => r[l].title).map((l) => l.toUpperCase()),
+      draft: r.draft, current: r.id === id,
+      open: () => { if (leave()) openEditor(r); },
+    })));
+  }
+  function close() { id = undefined; draw(); }
+  async function openList(message = '') {
+    id = undefined;
+    await load();
     unsaved.yes = false;
     show('projects');
     say(message || (rows.length ? '' : 'No projects yet. Choose New project to add one.'));
   }
 
   function openEditor(row?: Row) {
+    closePost();
     id = row?.id;
+    draw();
     texts = { en: { ...row?.en }, ko: { ...row?.ko } };
     images = structuredClone(row?.images ?? []);
     for (const name of ['url', 'year', 'tech', 'slug'] as const) field(name).value = row?.[name] ?? '';
     if (!row) field('year').value = String(new Date().getFullYear());
     field('position').value = String(row?.position ?? 1);
-    $('p-heading').textContent = row ? 'Edit project' : 'New project';
-    $('p-publish').textContent = row && !row.draft ? 'Update project' : 'Publish';
+    $('p-crumb').textContent = row ? row.en.title || row.ko.title || row.slug : 'New project';
+    $('p-state').textContent = !row ? '' : row.draft ? 'Draft' : 'Published';
+    $('p-publish').textContent = row && !row.draft ? 'Update' : 'Publish';
     $('p-draft').textContent = row && !row.draft ? 'Unpublish' : 'Save as draft';
-    $('p-delete').hidden = !row;
+    $('p-more').hidden = !row;
     $('p-delete').textContent = 'Delete';
     unsaved.yes = false;
     say();
@@ -119,7 +126,7 @@ export function projectEditor({ supabase, unsaved, run, say, show, check, tidy, 
     unsaved.yes = true;
   });
   for (const b of form.querySelectorAll<HTMLButtonElement>('[data-lang]')) b.addEventListener('click', () => setLang(b.dataset.lang as Lang));
-  $('p-new').addEventListener('click', () => openEditor());
+  for (const button of ['p-new', 'side-p-new']) $(button).addEventListener('click', () => { if (leave()) openEditor(); });
   $('p-back').addEventListener('click', () => leave() && run('Loading…', () => openList()));
 
   const picker = $<HTMLInputElement>('p-file');
@@ -173,8 +180,12 @@ export function projectEditor({ supabase, unsaved, run, say, show, check, tidy, 
         ? await supabase.from('projects').update(row).eq('id', id).select('id')
         : await supabase.from('projects').insert(row).select('id');
       check(error);
-      if (!data?.length) throw new Error('This project no longer exists. Copy your text, then go back to All projects.');
-      await openList(draft ? 'Saved as a draft. Visitors can’t see it.' : 'Published. It’s on your blog now.');
+      if (!data?.length) throw new Error('This project no longer exists. Copy your text, then go back to Projects.');
+      const shown = lang;
+      await load();
+      openEditor(rows.find((r) => r.id === data[0].id));
+      setLang(shown);
+      say(draft ? 'Saved as a draft. Visitors can’t see it.' : 'Published. It’s on your blog now.');
     });
   });
 
@@ -190,5 +201,5 @@ export function projectEditor({ supabase, unsaved, run, say, show, check, tidy, 
     });
   });
 
-  return { openList, clear: () => { rows = []; $('project-list').replaceChildren(); } };
+  return { load, openList, close, clear: () => { rows = []; close(); } };
 }

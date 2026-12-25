@@ -17,7 +17,7 @@ English is at `/`, Korean at `/ko/`. Posts are stored in Supabase; everything el
 | --- | --- |
 | Write or edit a post | Sign in at `/admin/`, write, then choose Publish. Drafts stay hidden |
 | Write in two languages | Use the English and 한국어 buttons in the editor |
-| Use a picture in a post | Choose Upload image in the editor, or drop or paste a picture into the text |
+| Use a picture in a post | Choose Add picture in the editor, type `/` in the text, or drop or paste a picture |
 | Change name, intro, links | `src/site.ts` |
 | Show and edit About | Delete the `hidden: true` line in `src/content/pages/en/about.md` and `ko/about.md`, then write your text |
 | Add or edit a project | Sign in at `/admin/` and choose Projects |

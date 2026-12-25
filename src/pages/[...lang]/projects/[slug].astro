@@ -15,7 +15,7 @@ const t = ui[lang];
 const path = `projects/${slug}/`;
 const translated = !!project?.[lang === 'en' ? 'ko' : 'en'].title;
 ---
-<Base lang={lang} title={project?.[lang].title ?? t.projects} description={project?.[lang].summary || undefined} image={project?.images[0]?.src} path={path} otherPath={translated ? path : 'projects/'} hasTranslation={translated}>
+<Base lang={lang} title={project?.[lang].title ?? t.projects} description={project?.[lang].summary || undefined} image={project?.images[0]?.src} path={path} otherPath={translated ? path : 'projects/'} hasTranslation={translated} icon="projects">
   {project ? <ProjectView project={project} lang={lang} /> : <p class="muted">{t.projectsDown}</p>}
   <p class="back"><a href={href(lang, 'projects/')}>{t.allProjects}</a></p>
 </Base>

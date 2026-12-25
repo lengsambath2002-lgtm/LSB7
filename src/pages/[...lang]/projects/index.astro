@@ -1,7 +1,8 @@
 ---
 import Base from '../../../layouts/Base.astro';
+import ProjectList from '../../../components/ProjectList.astro';
 import { ui } from '../../../site';
-import { href, langOf, notFound } from '../../../lib';
+import { langOf, notFound } from '../../../lib';
 import { getProjects } from '../../../projects';
 export const prerender = false;
 const lang = langOf(Astro.params.lang);
@@ -9,20 +10,8 @@ if (!lang) return notFound();
 const t = ui[lang];
 const { projects, problem } = await getProjects(lang);
 ---
-<Base lang={lang} title={t.projects} path="projects/">
+<Base lang={lang} title={t.projects} path="projects/" icon="projects">
   <h1>{t.projects}</h1>
   {projects.length === 0 && <p class="muted">{problem ? t.projectsDown : t.noProjects}</p>}
-  <ul class="projects">
-    {projects.map((p, i) => {
-      const [cover] = p.images;
-      const link = href(lang, `projects/${p.slug}/`);
-      return (
-        <li>
-          {cover && <a class="shot" href={link} tabindex="-1" aria-hidden="true"><img src={cover.src} width={cover.w} height={cover.h} alt="" loading={i ? 'lazy' : 'eager'} /></a>}
-          <h2><a href={link}>{p[lang].title}</a></h2>
-          {p[lang].summary && <p>{p[lang].summary}</p>}
-        </li>
-      );
-    })}
-  </ul>
+  <ProjectList projects={projects} lang={lang} />
 </Base>

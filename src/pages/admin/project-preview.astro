@@ -13,6 +13,6 @@ const project = JSON.parse(String(form.get('project'))) as Project;
 const lang = form.get('lang') === 'ko' ? 'ko' : 'en';
 Astro.response.headers.set('cache-control', 'no-store');
 ---
-<Base lang={lang} title={project[lang].title} path="projects/preview/" otherPath="projects/" hasTranslation={false}>
+<Base lang={lang} title={project[lang].title} path="projects/preview/" icon="projects" otherPath="projects/" hasTranslation={false}>
   <ProjectView project={project} lang={lang} />
 </Base>

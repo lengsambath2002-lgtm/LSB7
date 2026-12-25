@@ -1,9 +1,20 @@
 ---
 import 'pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css';
 import '../../styles/global.css';
+import '@milkdown/kit/prose/view/style/prosemirror.css';
+import '@milkdown/crepe/theme/common/reset.css';
+import '@milkdown/crepe/theme/common/block-edit.css';
+import '@milkdown/crepe/theme/common/code-mirror.css';
+import '@milkdown/crepe/theme/common/cursor.css';
+import '@milkdown/crepe/theme/common/image-block.css';
+import '@milkdown/crepe/theme/common/link-tooltip.css';
+import '@milkdown/crepe/theme/common/list-item.css';
+import '@milkdown/crepe/theme/common/placeholder.css';
+import '@milkdown/crepe/theme/common/toolbar.css';
+import '@milkdown/crepe/theme/common/table.css';
 import '../../admin/admin.css';
 import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from 'astro:env/server';
-import { categories, ui } from '../../site';
+import { categories, icons, site, ui } from '../../site';
 export const prerender = false;
 Astro.response.headers.set('cache-control', 'no-store');
 Astro.response.headers.set('x-frame-options', 'DENY');
@@ -18,115 +29,128 @@ Astro.response.headers.set('x-frame-options', 'DENY');
     <title>Editor</title>
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
   </head>
-  <body data-url={SUPABASE_URL} data-key={SUPABASE_PUBLISHABLE_KEY}>
-    <header class="top">
-      <a class="name" href="/">View blog</a>
-      <button id="sign-out" class="plain" type="button" hidden>Sign out</button>
-    </header>
+  <body class="admin" data-url={SUPABASE_URL} data-key={SUPABASE_PUBLISHABLE_KEY}>
+    <aside id="side" aria-label="Your pages" hidden>
+      <p class="owner"><span class="badge" aria-hidden="true">{site.name.en[0]}</span>{site.name.en}</p>
+      <div class="group">
+        <button id="show-posts" type="button">Posts</button>
+        <button id="side-new" class="add" type="button" aria-label="New post" title="New post"><span class="i i-plus"></span></button>
+      </div>
+      <ul id="side-posts"></ul>
+      <div class="group">
+        <button id="show-projects" type="button">Projects</button>
+        <button id="side-p-new" class="add" type="button" aria-label="New project" title="New project"><span class="i i-plus"></span></button>
+      </div>
+      <ul id="side-projects"></ul>
+      <div class="side-end">
+        <a href="/"><span class="i i-open"></span>View blog</a>
+        <button id="sign-out" type="button"><span class="i i-out"></span>Sign out</button>
+      </div>
+    </aside>
+    <div id="shade"></div>
     <main>
       <p id="message" role="status" aria-live="polite"></p>
 
-      <form id="login" class="stack narrow" hidden>
+      <form id="login" class="stack" hidden>
         <h1>Sign in</h1>
+        <div id="google-box" class="stack" hidden>
+          <button id="google" class="plain" type="button">Continue with Google</button>
+          <p class="muted or">or use your email</p>
+        </div>
         <label>Email <input name="email" type="email" autocomplete="username" required /></label>
         <label>Password <input name="password" type="password" autocomplete="current-password" required /></label>
         <button type="submit">Sign in</button>
-        <div id="google-box" class="stack tight" hidden>
-          <p class="muted or">or</p>
-          <button id="google" class="plain" type="button">Sign in with Google</button>
-        </div>
+        <a class="muted" href="/">Back to the blog</a>
       </form>
 
-      <div id="kinds" class="tabs" role="group" aria-label="What to edit" hidden>
-        <button id="show-posts" type="button">Posts</button>
-        <button id="show-projects" type="button">Projects</button>
-      </div>
-
       <section id="list" hidden>
-        <div class="section-head"><h1>Your posts</h1><button id="new" type="button">New post</button></div>
-        <ul id="posts" class="posts"></ul>
+        <div class="topbar"><button class="side-toggle" type="button" aria-label="Show your pages"><span class="i i-menu"></span></button><span class="crumbs">Posts</span></div>
+        <div class="page">
+          <span class="page-icon" aria-hidden="true">{icons.posts}</span>
+          <div class="page-head"><h1>Posts</h1><button id="new" type="button">New post</button></div>
+          <ul id="posts" class="rows"></ul>
+        </div>
       </section>
 
-      <form id="editor" class="stack" hidden>
-        <div class="section-head"><h1 id="heading">New post</h1><button id="back" class="plain" type="button">All posts</button></div>
-        <div class="tabs" role="group" aria-label="Language">
-          <button type="button" data-lang="en" lang="en">English</button>
-          <button type="button" data-lang="ko" lang="ko">한국어</button>
-          <span class="muted">Write in one language or both</span>
-        </div>
-        <label>Title <input name="title" maxlength="200" /></label>
-        <label>Short description <input name="description" maxlength="300" /></label>
-        <div class="stack tight">
-          <div class="bar">
-            <label for="body">Post</label>
-            <button id="pick" type="button">Upload image</button>
-            <input id="file" type="file" accept="image/*" multiple hidden />
-            <button id="toggle" class="plain" type="button" aria-pressed="false">Preview</button>
-          </div>
-          <textarea id="body" name="body" rows="16"></textarea>
-          <div id="preview" class="prose" hidden></div>
-        </div>
-        <div class="row">
-          <label>Category
-            <select name="category">{categories.map((c) => <option value={c}>{ui.en[c]}</option>)}</select>
-          </label>
-          <label>Date <input name="date" type="date" required /></label>
-          <label>Web address <input name="slug" placeholder="my-first-trip" autocapitalize="none" spellcheck="false" /></label>
-        </div>
-        <div class="bar actions">
+      <form id="editor" hidden>
+        <div class="topbar">
+          <button class="side-toggle" type="button" aria-label="Show your pages"><span class="i i-menu"></span></button>
+          <span class="crumbs"><button id="back" type="button">Posts</button><span aria-hidden="true">/</span><span id="crumb"></span></span>
+          <span id="state" class="muted"></span>
+          <span class="langs" role="group" aria-label="Language">
+            <button type="button" data-lang="en" lang="en">English</button>
+            <button type="button" data-lang="ko" lang="ko">한국어</button>
+          </span>
+          <a id="view" target="_blank" rel="noopener" hidden>View</a>
+          <button id="draft" class="quiet" type="submit" value="draft">Save as draft</button>
           <button id="publish" type="submit" value="publish">Publish</button>
-          <button id="draft" class="plain" type="submit" value="draft">Save as draft</button>
-          <a id="view" target="_blank" rel="noopener" hidden>View post</a>
-          <button id="delete" class="plain danger" type="button" hidden>Delete</button>
+          <details id="more" class="menu" hidden><summary aria-label="More"><span class="i i-more"></span></summary><div><button id="delete" class="danger" type="button">Delete</button></div></details>
+        </div>
+        <div class="page">
+          <span id="icon" class="page-icon" aria-hidden="true"></span>
+          <textarea name="title" class="title" rows="1" maxlength="200" placeholder="Untitled" aria-label="Title"></textarea>
+          <div class="props">
+            <label><span><span class="i i-text"></span>Description</span><textarea name="description" rows="1" maxlength="300" placeholder="One sentence for the post list"></textarea></label>
+            <label><span><span class="i i-tag"></span>Category</span>
+              <select name="category">{categories.map((c) => <option value={c}>{ui.en[c]}</option>)}</select>
+            </label>
+            <label><span><span class="i i-date"></span>Date</span><input name="date" type="date" required /></label>
+            <label><span><span class="i i-link"></span>Web address</span><input name="slug" placeholder="Made from the title" autocapitalize="none" spellcheck="false" /></label>
+          </div>
+          <div class="page-tools">
+            <button id="pick" class="quiet" type="button"><span class="i i-image"></span>Add picture</button>
+            <input id="file" type="file" accept="image/*" multiple hidden />
+          </div>
+          <div id="body" class="prose"></div>
         </div>
       </form>
 
       <section id="projects" hidden>
-        <div class="section-head"><h1>Your projects</h1><button id="p-new" type="button">New project</button></div>
-        <ul id="project-list" class="posts"></ul>
+        <div class="topbar"><button class="side-toggle" type="button" aria-label="Show your pages"><span class="i i-menu"></span></button><span class="crumbs">Projects</span></div>
+        <div class="page">
+          <span class="page-icon" aria-hidden="true">{icons.projects}</span>
+          <div class="page-head"><h1>Projects</h1><button id="p-new" type="button">New project</button></div>
+          <ul id="project-list" class="rows"></ul>
+        </div>
       </section>
 
-      <form id="project" class="stack" hidden>
-        <div class="section-head"><h1 id="p-heading">New project</h1><button id="p-back" class="plain" type="button">All projects</button></div>
-        <div class="tabs" role="group" aria-label="Language">
-          <button type="button" data-lang="en" lang="en">English</button>
-          <button type="button" data-lang="ko" lang="ko">한국어</button>
-          <span class="muted">Write in one language or both</span>
+      <form id="project" hidden>
+        <div class="topbar">
+          <button class="side-toggle" type="button" aria-label="Show your pages"><span class="i i-menu"></span></button>
+          <span class="crumbs"><button id="p-back" type="button">Projects</button><span aria-hidden="true">/</span><span id="p-crumb"></span></span>
+          <span id="p-state" class="muted"></span>
+          <span class="langs" role="group" aria-label="Language">
+            <button type="button" data-lang="en" lang="en">English</button>
+            <button type="button" data-lang="ko" lang="ko">한국어</button>
+          </span>
+          <button id="p-preview" class="quiet" type="button">Preview</button>
+          <button id="p-draft" class="quiet" type="submit" value="draft">Save as draft</button>
+          <button id="p-publish" type="submit" value="publish">Publish</button>
+          <details id="p-more" class="menu" hidden><summary aria-label="More"><span class="i i-more"></span></summary><div><button id="p-delete" class="danger" type="button">Delete</button></div></details>
         </div>
-        <label>Project name <input name="title" maxlength="200" placeholder="Online booking for a small hotel" /></label>
-        <label>In one sentence <input name="summary" maxlength="300" placeholder="Guests can book a room from their phone at any time." /></label>
-        <fieldset class="stack">
-          <legend>Pictures</legend>
-          <ul id="shots" class="thumbs"></ul>
-          <div class="bar">
-            <button id="p-pick" type="button">Upload image</button>
+        <div class="page">
+          <span class="page-icon" aria-hidden="true">{icons.projects}</span>
+          <textarea name="title" class="title" rows="1" maxlength="200" placeholder="Project name" aria-label="Project name"></textarea>
+          <div class="props">
+            <label><span><span class="i i-text"></span>In one sentence</span><textarea name="summary" rows="1" maxlength="300" placeholder="Guests can book a room from their phone at any time"></textarea></label>
+            <label><span><span class="i i-user"></span>Client</span><input name="client" maxlength="200" placeholder="Optional" /></label>
+            <label><span><span class="i i-date"></span>Year</span><input name="year" maxlength="20" placeholder="Optional" /></label>
+            <label><span><span class="i i-open"></span>Website link</span><input name="url" inputmode="url" placeholder="https://example.com" autocapitalize="none" spellcheck="false" /></label>
+            <label><span><span class="i i-tag"></span>Built with</span><input name="tech" maxlength="200" placeholder="Astro, Supabase" /></label>
+            <label><span><span class="i i-list"></span>Place in the list</span><input name="position" type="number" step="1" /></label>
+            <label><span><span class="i i-link"></span>Web address</span><input name="slug" placeholder="Made from the name" autocapitalize="none" spellcheck="false" /></label>
+          </div>
+          <div class="page-tools">
+            <button id="p-pick" class="quiet" type="button"><span class="i i-image"></span>Add pictures</button>
             <input id="p-file" type="file" accept="image/*" multiple hidden />
             <span class="muted">Hide private data in screenshots first</span>
           </div>
-        </fieldset>
-        <label>The problem <textarea name="problem" rows="3" placeholder="What was difficult for the client before?"></textarea></label>
-        <label>What I did <textarea name="work" rows="4" placeholder="What did you make or change? Use simple words."></textarea></label>
-        <label>The result <textarea name="result" rows="3" placeholder="What is better now? Use real results only."></textarea></label>
-        <div class="row">
-          <label>Client (optional) <input name="client" maxlength="200" /></label>
-          <label>Year <input name="year" maxlength="20" /></label>
-          <label>Website link (optional) <input name="url" inputmode="url" placeholder="https://example.com" autocapitalize="none" spellcheck="false" /></label>
-        </div>
-        <details class="stack">
-          <summary>More options</summary>
-          <label>What the client said (optional) <textarea name="quote" rows="2"></textarea></label>
-          <label>Who said it <input name="quote_by" maxlength="200" /></label>
-          <label>Built with (optional) <input name="tech" maxlength="200" placeholder="Astro, Supabase" /></label>
-          <div class="row">
-            <label>Place in the list <input name="position" type="number" step="1" /></label>
-            <label>Web address <input name="slug" placeholder="hotel-booking" autocapitalize="none" spellcheck="false" /></label>
-          </div>
-        </details>
-        <div class="bar actions">
-          <button id="p-publish" type="submit" value="publish">Publish</button>
-          <button id="p-draft" class="plain" type="submit" value="draft">Save as draft</button>
-          <button id="p-preview" class="plain" type="button">Preview</button>
-          <button id="p-delete" class="plain danger" type="button" hidden>Delete</button>
+          <ul id="shots" class="thumbs"></ul>
+          <label class="part-edit">The problem <textarea name="problem" rows="2" placeholder="What was difficult for the client before?"></textarea></label>
+          <label class="part-edit">What I did <textarea name="work" rows="2" placeholder="What did you make or change? Use simple words."></textarea></label>
+          <label class="part-edit">The result <textarea name="result" rows="2" placeholder="What is better now? Use real results only."></textarea></label>
+          <label class="part-edit">What the client said <textarea name="quote" rows="1" placeholder="Optional. Use their real words."></textarea></label>
+          <div class="props"><label><span><span class="i i-user"></span>Who said it</span><input name="quote_by" maxlength="200" placeholder="Name and role" /></label></div>
         </div>
       </form>
     </main>
