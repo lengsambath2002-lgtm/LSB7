@@ -18,9 +18,9 @@ English is at `/`, Korean at `/ko/`. Posts are stored in Supabase; everything el
 | Link two languages | Give both rows the same `slug` |
 | Use a picture in a post | Upload it to the `images` bucket in Storage and paste its URL |
 | Change name, intro, links | `src/site.ts` |
-| Edit About | `src/content/pages/en/about.md` and `ko/about.md` |
+| Show and edit About | Delete the `hidden: true` line in `src/content/pages/en/about.md` and `ko/about.md`, then write your text |
 | Edit projects | `src/content/projects/projects.yaml` |
-| Add to the Photos page | Put files in `src/content/photos/` and list them in `photos.yaml` |
+| Add to the Photos page | Put files in `src/content/photos/` and list them in `photos.yaml`. The page appears once there is a photo |
 | Change colors | The top of `src/styles/global.css` |
 
 ## Publishing

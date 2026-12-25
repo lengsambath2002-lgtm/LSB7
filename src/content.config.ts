@@ -7,7 +7,7 @@ const both = z.object({ en: z.string(), ko: z.string() });
 export const collections = {
   pages: defineCollection({
     loader: glob({ pattern: '{en,ko}/*.md', base: './src/content/pages' }),
-    schema: z.object({ title: z.string() }),
+    schema: z.object({ title: z.string(), hidden: z.boolean().default(false) }),
   }),
   projects: defineCollection({
     loader: file('./src/content/projects/projects.yaml'),

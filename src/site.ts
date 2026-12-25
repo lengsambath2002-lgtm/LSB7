@@ -1,6 +1,6 @@
 // Edit this file to make the blog yours.
 export const site = {
-  name: { en: 'Your Name', ko: '이름' },
+  name: { en: 'LENG SAMBATH', ko: '렝 썸빳' },
   intro: {
     en: 'I write about everyday life, the code I work on, and the photos I take along the way.',
     ko: '일상과 코드, 그리고 그 사이에 찍은 사진을 기록합니다.',

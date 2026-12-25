@@ -6,10 +6,3 @@
   description:
     en: A two-language blog built with Astro and Supabase.
     ko: Astro와 Supabase로 만든 두 언어 블로그입니다.
-- id: sample-project
-  order: 2
-  year: "2026"
-  title: { en: Sample project, ko: 예시 프로젝트 }
-  description:
-    en: Replace this with what you made, who it was for, and what you learned.
-    ko: 무엇을 만들었고, 누구를 위한 것이었고, 무엇을 배웠는지 적어 보세요.

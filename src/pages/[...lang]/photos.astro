@@ -4,7 +4,12 @@ import { Image } from 'astro:assets';
 import Base from '../../layouts/Base.astro';
 import { ui } from '../../site';
 import { langPaths } from '../../lib';
-export const getStaticPaths = langPaths;
+import { hasSection } from '../../sections';
+export async function getStaticPaths() {
+  const paths = langPaths();
+  const shown = await Promise.all(paths.map((p) => hasSection('photos', p.props.lang)));
+  return paths.filter((_, i) => shown[i]);
+}
 const { lang } = Astro.props;
 const photos = (await getCollection('photos')).sort((a, b) => a.data.order - b.data.order);
 ---
