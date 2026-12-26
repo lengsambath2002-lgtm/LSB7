@@ -37,3 +37,7 @@ insert into private.owners select id from auth.users where email = 'you@example.
 
 The blog is set up for Vercel. Add the two `.env` values to the Vercel project under Settings > Environment Variables. The site address is filled in automatically.
 Photos may contain location data, so check originals before making the repository or bucket public.
+
+## Tests
+
+`npm test` builds the site and checks it in Chrome, Firefox and Safari's engine: pages, the editor, phone layout, colours and keyboard use. It uses made-up posts, so your real ones are never touched. Run `npx playwright install` once first. GitHub runs the same tests on every push to `main` and every pull request.
