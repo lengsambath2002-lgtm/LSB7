@@ -17,7 +17,10 @@ const test = base.extend<{ db: Database }>({
       const url = new URL(request.url());
       const reply = (body: unknown, status = 200) => route.fulfill({ status, contentType: 'application/json', body: JSON.stringify(body), headers: { 'access-control-allow-origin': '*', 'access-control-allow-headers': request.headers()['access-control-request-headers'] ?? '*', 'access-control-allow-methods': '*' } });
       if (request.method() === 'OPTIONS') return reply({});
-      if (url.pathname === '/auth/v1/token') return reply(session());
+      if (url.pathname === '/auth/v1/token') {
+        const { email, password } = request.postDataJSON();
+        return email === 'writer@lsb7.vercel.app' && password === 'test-only' ? reply(session()) : reply({ code: 400, error_code: 'invalid_credentials', msg: 'Invalid login credentials' }, 400);
+      }
       if (url.pathname.startsWith('/auth/')) return reply({ external: {} });
       if (url.pathname.endsWith('/rpc/is_owner')) return reply(true);
       const table = url.pathname.endsWith('/posts') ? db.posts : db.projects;
@@ -42,7 +45,7 @@ function session() {
 
 async function signIn(page: Page) {
   await page.goto('/admin/');
-  await page.getByLabel('Email').fill('test@example.com');
+  await page.getByLabel('User ID').fill(' Writer ');
   await page.getByLabel('Password').fill('test-only');
   await page.getByRole('button', { name: 'Sign in', exact: true }).click();
   await expect(page.locator('#list')).toBeVisible();
@@ -54,6 +57,15 @@ const openPost = async (page: Page) => {
 const openProject = (page: Page) => page.locator('#side-projects').getByRole('button', { name: 'Test project' }).click();
 
 test.beforeEach(async ({ page, db: _ }) => signIn(page));
+
+test('a wrong user ID or password is refused in plain words', async ({ page }) => {
+  await page.locator('#sign-out').click();
+  await page.getByLabel('User ID').fill('someone');
+  await page.getByLabel('Password').fill('test-only');
+  await page.getByRole('button', { name: 'Sign in', exact: true }).click();
+  await expect(page.locator('#message')).toHaveText('The user ID or password is wrong.');
+  await expect(page.locator('#login')).toBeVisible();
+});
 
 test('Enter in a field never saves or unpublishes', async ({ page, db }) => {
   await openPost(page);

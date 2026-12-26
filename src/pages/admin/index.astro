@@ -55,9 +55,9 @@ Astro.response.headers.set('x-frame-options', 'DENY');
         <h1>Sign in</h1>
         <div id="google-box" class="stack" hidden>
           <button id="google" class="plain" type="button">Continue with Google</button>
-          <p class="muted or">or use your email</p>
+          <p class="muted or">or use your user ID</p>
         </div>
-        <label>Email <input name="email" type="email" autocomplete="username" required /></label>
+        <label>User ID <input name="userid" autocomplete="username" autocapitalize="none" spellcheck="false" required /></label>
         <label>Password <input name="password" type="password" autocomplete="current-password" required /></label>
         <button type="submit">Sign in</button>
         <a class="muted" href="/">Back to the blog</a>

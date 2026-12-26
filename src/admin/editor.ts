@@ -112,12 +112,14 @@ function start(url: string, key: string) {
     show('list');
     say(rows.length ? '' : 'No posts yet. Choose New post to write one.');
   }
+  /** Supabase knows accounts by email, so a user ID is stored as the first part of an address nobody can write to. */
+  const accountEmail = (userId: string) => `${userId.trim().toLowerCase()}@lsb7.vercel.app`;
   login.addEventListener('submit', (event) => {
     event.preventDefault();
     const data = new FormData(login);
     run('Signing in…', async () => {
-      const { error } = await supabase.auth.signInWithPassword({ email: String(data.get('email')), password: String(data.get('password')) });
-      if (error) throw new Error(error.code === 'invalid_credentials' ? 'The email or password is wrong.' : `Couldn’t sign in: ${error.message}`);
+      const { error } = await supabase.auth.signInWithPassword({ email: accountEmail(String(data.get('userid'))), password: String(data.get('password')) });
+      if (error) throw new Error(['invalid_credentials', 'validation_failed'].includes(error.code ?? '') ? 'The user ID or password is wrong.' : `Couldn’t sign in: ${error.message}`);
       login.reset();
       say();
       await enter();
