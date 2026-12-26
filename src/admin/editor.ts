@@ -295,6 +295,10 @@ function start(url: string, key: string) {
   });
 
   // ---- Save and delete ----
+  // Only the buttons save. In Chrome, Enter in a date field would press the first one: Unpublish.
+  for (const form of [editor, $('project')]) form.addEventListener('keydown', (event) => {
+    if (event.key === 'Enter' && event.target instanceof HTMLInputElement) event.preventDefault();
+  });
   editor.addEventListener('submit', (event) => {
     event.preventDefault();
     const draft = (event.submitter as HTMLButtonElement | null)?.value === 'draft';
