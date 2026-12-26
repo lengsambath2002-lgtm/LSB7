@@ -19,6 +19,7 @@ English is at `/`, Korean at `/ko/`. Posts are stored in Supabase; everything el
 | Write in two languages | Use the English and 한국어 buttons in the editor |
 | Use a picture in a post | Choose Add picture in the editor, type `/` in the text, or drop or paste a picture |
 | Change name, intro, links | `src/site.ts` |
+| Change what Google shows | The `seo` part of `src/site.ts` |
 | Edit About | Change `src/content/pages/en/about.md` and `ko/about.md`. Add `hidden: true` under the title to hide the page |
 | Add or edit a project | Sign in at `/admin/` and choose Projects |
 | Add to the Photos page | Put files in `src/content/photos/` and list them in `photos.yaml`. The page appears once there is a photo |

@@ -8,6 +8,7 @@ import { site, ui } from '../../site';
 import { href, langOf, notFound } from '../../lib';
 import { getPosts } from '../../posts';
 import { getProjects } from '../../projects';
+import { homeData } from '../../seo';
 export const prerender = false;
 const lang = langOf(Astro.params.lang);
 if (!lang) return notFound();
@@ -15,7 +16,7 @@ const t = ui[lang];
 const [{ posts, problem }, { projects }] = await Promise.all([getPosts(lang, { limit: 5 }), getProjects(lang)]);
 const photos = (await getCollection('photos')).sort((a, b) => a.data.order - b.data.order).slice(0, 3);
 ---
-<Base lang={lang}>
+<Base lang={lang} data={homeData(Astro.site!)}>
   <h1>{site.name[lang]}</h1>
   <p class="intro">{site.intro[lang]}</p>
   {projects.length > 0 && (

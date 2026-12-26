@@ -3,7 +3,7 @@ import Base from '../layouts/Base.astro';
 // Made on request. A page built ahead of time can't be loaded from inside the Vercel function, which left missing posts blank.
 export const prerender = false;
 ---
-<Base lang="en" title="Page not found" hasTranslation={false}>
+<Base lang="en" title="Page not found" hasTranslation={false} index={false}>
   <h1>Page not found</h1>
   <p>This page doesn’t exist. <a href="/">Go to the home page</a></p>
   <p lang="ko">페이지를 찾을 수 없습니다. <a href="/ko/">홈으로 가기</a></p>

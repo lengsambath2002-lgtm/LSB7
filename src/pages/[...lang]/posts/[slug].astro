@@ -3,6 +3,7 @@ import Base from '../../../layouts/Base.astro';
 import { ui } from '../../../site';
 import { formatDate, href, langOf, notFound } from '../../../lib';
 import { getPost, renderMarkdown } from '../../../posts';
+import { postData } from '../../../seo';
 export const prerender = false;
 const lang = langOf(Astro.params.lang);
 const slug = Astro.params.slug;
@@ -15,7 +16,7 @@ const path = `posts/${slug}/`;
 // Posts are written only by you, so HTML inside them is trusted.
 const html = post ? await renderMarkdown(post.body) : '';
 ---
-<Base lang={lang} title={post?.title ?? t.posts} description={post?.description} path={path} otherPath={translated ? path : 'posts/'} hasTranslation={translated}>
+<Base lang={lang} title={post?.title ?? t.posts} description={post?.description || undefined} type="article" data={post && postData(post, lang, Astro.site!)} path={path} otherPath={translated ? path : 'posts/'} hasTranslation={translated}>
   {post ? (
     <article>
       <header>

@@ -6,7 +6,33 @@ export const site = {
     ko: '캄보디아 출신 풀스택 소프트웨어 엔지니어입니다. 웹사이트와 웹 애플리케이션을 만들고, 코드와 일상을 기록합니다.',
   },
   // Add your own, for example { label: 'GitHub', url: 'https://github.com/you' }
-  links: [] as { label: string; url: string }[],
+  links: [{ label: 'GitHub', url: 'https://github.com/lengsambath2002-lgtm' }] as { label: string; url: string }[],
+  // What Google and link previews show.
+  seo: {
+    siteName: 'LSB7',
+    person: 'Leng Sambath',
+    otherNames: ['Sambath Leng', 'Sambath', '렝 썸빳', 'LSB7'],
+    title: {
+      en: 'Leng Sambath (LSB7) – Full-Stack Software Engineer',
+      ko: '렝 썸빳 (Leng Sambath, LSB7) – 풀스택 소프트웨어 엔지니어',
+    },
+    description: {
+      en: 'Leng Sambath (LSB7) is a full-stack software engineer from Cambodia. Projects, and posts about code and everyday life.',
+      ko: '캄보디아 출신 풀스택 소프트웨어 엔지니어 렝 썸빳(Leng Sambath, LSB7)의 웹사이트입니다. 프로젝트와 코드, 일상 이야기를 기록합니다.',
+    },
+    about: {
+      en: 'About Leng Sambath, a full-stack software engineer from Takeo, Cambodia: work, skills and background.',
+      ko: '캄보디아 타케오 출신 풀스택 소프트웨어 엔지니어 렝 썸빳(Leng Sambath)의 일, 기술, 자라온 이야기입니다.',
+    },
+    jobTitle: { en: 'Full-stack software engineer', ko: '풀스택 소프트웨어 엔지니어' },
+    // These three repeat what the About page says. Change them together.
+    worksFor: 'Kosign',
+    alumniOf: 'Royal University of Phnom Penh',
+    knowsAbout: ['Next.js', 'JavaScript', 'Java', 'Spring Boot', 'REST APIs', 'PostgreSQL', 'Supabase', 'Firebase'],
+    image: '/share.png',
+    // The code from Google Search Console ("HTML tag" method), only the part inside content="...".
+    googleVerification: '',
+  },
 };
 
 export const langs = ['en', 'ko'] as const;
