@@ -306,11 +306,17 @@ function start(url: string, key: string) {
       const untitled = written.find((l) => !texts[l].title.trim());
       if (untitled) { setLang(untitled); throw new Error(`Add a title to the ${untitled === 'en' ? 'English' : 'Korean'} version.`); }
 
-      const slug = tidy(field('slug').value) || tidy(texts.en.title) || `post-${today()}`;
-      field('slug').value = slug;
       const ids = langs.map((l) => texts[l].id);
-      const taken = rows.some((r) => r.slug === slug && !ids.includes(r.id));
-      if (taken) throw new Error('Something else already uses this web address. Please choose a different one.');
+      const taken = (slug: string) => rows.some((r) => r.slug === slug && !ids.includes(r.id));
+      let slug = tidy(field('slug').value);
+      if (!slug) {
+        // An address made here gets a number when another post already has it.
+        const base = tidy(texts.en.title) || `post-${today()}`;
+        slug = base;
+        for (let n = 2; taken(slug); n++) slug = `${base}-${n}`;
+      }
+      field('slug').value = slug;
+      if (taken(slug)) throw new Error('Something else already uses this web address. Please choose a different one.');
 
       // Anything typed while this is saving counts as a new change.
       unsaved.yes = false;

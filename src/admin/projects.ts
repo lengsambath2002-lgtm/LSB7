@@ -62,17 +62,22 @@ export function projectEditor({ supabase, unsaved, run, say, show, check, tidy, 
     for (const name of ['url', 'year', 'tech', 'slug'] as const) field(name).value = row?.[name] ?? '';
     if (!row) field('year').value = String(new Date().getFullYear());
     field('position').value = String(row?.position ?? 1);
+    refresh(row);
+    unsaved.yes = false;
+    say();
+    show('project');
+    setLang(!row || row.en.title ? 'en' : 'ko');
+    scrollTo(0, 0);
+  }
+
+  /** Brings the title bar and buttons in line with what is stored. */
+  function refresh(row?: Row) {
     $('p-crumb').textContent = row ? row.en.title || row.ko.title || row.slug : 'New project';
     $('p-state').textContent = !row ? '' : row.draft ? 'Draft' : 'Published';
     $('p-publish').textContent = row && !row.draft ? 'Update' : 'Publish';
     $('p-draft').textContent = row && !row.draft ? 'Unpublish' : 'Save as draft';
     $('p-more').hidden = !row;
     $('p-delete').textContent = 'Delete';
-    unsaved.yes = false;
-    say();
-    show('project');
-    setLang(!row || row.en.title ? 'en' : 'ko');
-    scrollTo(0, 0);
   }
 
   function setLang(next: Lang) {
@@ -175,16 +180,24 @@ export function projectEditor({ supabase, unsaved, run, say, show, check, tidy, 
       if (untitled) { setLang(untitled); throw new Error(`Add a project name to the ${untitled === 'en' ? 'English' : 'Korean'} version.`); }
       const slug = tidy(field('slug').value) || tidy(project.en.title ?? '') || `project-${Date.now().toString(36)}`;
       field('slug').value = slug;
+      field('url').value = project.url;
+      field('position').value = String(project.position);
       const row = { ...project, slug, draft };
-      const { data, error } = id
-        ? await supabase.from('projects').update(row).eq('id', id).select('id')
-        : await supabase.from('projects').insert(row).select('id');
-      check(error);
-      if (!data?.length) throw new Error('This project no longer exists. Copy your text, then go back to Projects.');
-      const shown = lang;
+      // Anything typed while this is saving stays in the form and counts as a new change.
+      unsaved.yes = false;
+      try {
+        const { data, error } = id
+          ? await supabase.from('projects').update(row).eq('id', id).select('id')
+          : await supabase.from('projects').insert(row).select('id');
+        check(error);
+        if (!data?.length) throw new Error('This project no longer exists. Copy your text, then go back to Projects.');
+        id = data[0].id;
+      } catch (error) {
+        unsaved.yes = true;
+        throw error;
+      }
       await load();
-      openEditor(rows.find((r) => r.id === data[0].id));
-      setLang(shown);
+      refresh(rows.find((r) => r.id === id));
       say(draft ? 'Saved as a draft. Visitors can’t see it.' : 'Published. It’s on your blog now.');
     });
   });
