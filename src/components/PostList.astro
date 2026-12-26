@@ -14,8 +14,7 @@ const t = ui[lang];
           <H><a href={href(lang, `posts/${p.slug}/`)}>{p.title}</a></H>
           {p.description && <p>{p.description}</p>}
         </div>
-        <span class:list={['tag', p.category]}>{t[p.category]}</span>
-        <time class="muted" datetime={p.date}>{formatDate(p.date, lang)}</time>
+        <p class="when"><span>{t[p.category]}</span><time datetime={p.date}>{formatDate(p.date, lang)}</time></p>
       </li>
     ))}
   </ul>

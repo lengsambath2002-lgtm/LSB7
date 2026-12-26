@@ -2,6 +2,7 @@
 import { getCollection } from 'astro:content';
 import { Image } from 'astro:assets';
 import Base from '../../layouts/Base.astro';
+import Horizon from '../../components/Horizon.astro';
 import PostList from '../../components/PostList.astro';
 import ProjectList from '../../components/ProjectList.astro';
 import { site, ui } from '../../site';
@@ -17,21 +18,24 @@ const [{ posts, problem }, { projects }] = await Promise.all([getPosts(lang, { l
 const photos = (await getCollection('photos')).sort((a, b) => a.data.order - b.data.order).slice(0, 3);
 ---
 <Base lang={lang} data={homeData(Astro.site!)}>
-  <h1>{site.name[lang]}</h1>
-  <p class="intro">{site.intro[lang]}</p>
+  <header class="hero">
+    <h1>{lang === 'en' ? site.seo.person : site.name[lang]}</h1>
+    <p>{site.intro[lang]}</p>
+  </header>
+  <Horizon lang={lang} />
   {projects.length > 0 && (
-    <section>
-      <div class="section-head"><h2>{t.projects}</h2><a href={href(lang, 'projects/')}>{t.allProjects}</a></div>
+    <section class="split">
+      <div class="head"><h2>{t.projects}</h2><a href={href(lang, 'projects/')}>{t.allProjects}</a></div>
       <ProjectList projects={projects.slice(0, 4)} lang={lang} heading="h3" />
     </section>
   )}
-  <section>
-    <div class="section-head"><h2>{t.recent}</h2><a href={href(lang, 'posts/')}>{t.allPosts}</a></div>
+  <section class="split">
+    <div class="head"><h2>{t.recent}</h2><a href={href(lang, 'posts/')}>{t.allPosts}</a></div>
     <PostList posts={posts} problem={problem} lang={lang} heading="h3" />
   </section>
   {photos.length > 0 && (
-    <section>
-      <div class="section-head"><h2>{t.photos}</h2><a href={href(lang, 'photos/')}>{t.allPhotos}</a></div>
+    <section class="split">
+      <div class="head"><h2>{t.photos}</h2><a href={href(lang, 'photos/')}>{t.allPhotos}</a></div>
       <div class="strip">
         {photos.map((p) => <Image src={p.data.image} alt={p.data.caption[lang]} width={600} height={600} fit="cover" />)}
       </div>

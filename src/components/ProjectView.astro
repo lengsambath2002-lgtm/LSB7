@@ -14,19 +14,25 @@ const sections = await Promise.all((['problem', 'work', 'result'] as const)
 <article class="project">
   <header>
     <h1>{text.title}</h1>
-    {text.summary && <p class="lead">{text.summary}</p>}
-    {(text.client || p.year || p.tech) && (
-      <dl class="facts">
-        {text.client && <><dt>{t.client}</dt><dd>{text.client}</dd></>}
-        {p.year && <><dt>{t.year}</dt><dd>{p.year}</dd></>}
-        {p.tech && <><dt>{t.builtWith}</dt><dd>{p.tech}</dd></>}
-      </dl>
-    )}
-    {p.url && <a class="button" href={p.url}>{t.visit}</a>}
+    <div class="split">
+      <div>
+        {(text.client || p.year || p.tech) && (
+          <dl class="facts">
+            {text.client && <div><dt>{t.client}</dt><dd>{text.client}</dd></div>}
+            {p.year && <div><dt>{t.year}</dt><dd>{p.year}</dd></div>}
+            {p.tech && <div><dt>{t.builtWith}</dt><dd>{p.tech}</dd></div>}
+          </dl>
+        )}
+      </div>
+      <div>
+        {text.summary && <p class="lead">{text.summary}</p>}
+        {p.url && <a class="button" href={p.url}>{t.visit}</a>}
+      </div>
+    </div>
   </header>
   {cover && <img class="cover" src={cover.src} width={cover.w} height={cover.h} alt={cover.alt[lang] ?? ''} />}
   {sections.map((s) => (
-    <section class:list={['part', s.key]}>
+    <section class="split part">
       <h2>{t[s.key]}</h2>
       <div class="prose" set:html={s.html} />
     </section>
@@ -45,7 +51,7 @@ const sections = await Promise.all((['problem', 'work', 'result'] as const)
   {site.links.length > 0 && (
     <aside class="contact">
       <p>{t.contact}</p>
-      {site.links.map((l) => <a class="button" href={l.url}>{l.label}</a>)}
+      <div>{site.links.map((l) => <a class="button" href={l.url}>{l.label}</a>)}</div>
     </aside>
   )}
 </article>

@@ -55,13 +55,13 @@ const inOther = !section || (await sectionsFor(other)).includes(section);
   <body>
     <a class="skip" href="#main">{t.skip}</a>
     <header class="top">
-      <a class="name" href={href(lang)}>{site.name[lang]}</a>
+      <a class="name" href={href(lang)}><span class="dot" aria-hidden="true"></span>{site.seo.siteName}</a>
       <nav aria-label={t.menu}>
         {nav.map((n) => <a href={href(lang, `${n}/`)} aria-current={path.startsWith(`${n}/`) ? 'page' : undefined}>{t[n]}</a>)}
       </nav>
       <a class="lang" href={href(other, inOther ? otherPath : '')} lang={other} hreflang={other}>{t.switchTo}</a>
     </header>
-    <main id="main"><slot /></main>
+    <main id="main" tabindex="-1"><slot /></main>
     <footer>
       <span>© {new Date().getFullYear()} {site.name[lang]} · {site.seo.siteName}</span>
       {site.links.map((l) => <a href={l.url} rel="me">{l.label}</a>)}

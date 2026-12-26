@@ -17,5 +17,5 @@ const { Content } = await render(page);
 ---
 <Base lang={lang} title={page.data.title} description={site.seo.about[lang]} path="about/" type="profile" data={aboutData(lang, Astro.site!)}>
   <h1>{page.data.title}</h1>
-  <div class="prose"><Content /></div>
+  <div class="prose hang"><Content /></div>
 </Base>

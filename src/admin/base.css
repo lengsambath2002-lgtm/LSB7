@@ -1,0 +1,68 @@
+/* The editor's own base styles. The public site uses src/styles/global.css. */
+:root {
+  --bg: #fff; --text: #32302c; --muted: #6f6e69; --soft: #f7f7f5; --raised: #fff;
+  --line: #ebebea; --line-strong: #dcdbd8; --hover: rgb(55 53 47 / .06); --select: rgb(35 131 226 / .24);
+  --blue: #1f74c9; --blue-hover: #1a65b0; --blue-text: #1f74c9; --focus: #2383e2; --danger: #b8372c;
+  --code: #c0392b; --code-bg: rgb(135 131 120 / .15);
+  --gray: #5a5853; --gray-bg: #f1f0ee; --green: #2c6b4a; --green-bg: #e6f2ea; --sky: #28587d; --sky-bg: #e4eff8; --gold: #7a5312; --gold-bg: #fbf0d6;
+  --shadow: 0 0 0 1px rgb(15 15 15 / .06), 0 4px 10px rgb(15 15 15 / .08), 0 10px 26px rgb(15 15 15 / .12);
+  --mono: ui-monospace, SFMono-Regular, Consolas, 'Pretendard Variable', monospace;
+  --pad: clamp(1.25rem, 5vw, 3.5rem);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #191919; --text: #e1e0de; --muted: #9b9a97; --soft: #222221; --raised: #2a2a29;
+    --line: #2d2d2c; --line-strong: #434341; --hover: rgb(255 255 255 / .07);
+    --blue-text: #6cb0f2; --danger: #ff9a90; --code: #ff8f85;
+    --gray: #cfcdc9; --gray-bg: #373634; --green: #a5dcbc; --green-bg: #243d30; --sky: #a9d2f3; --sky-bg: #1f384c; --gold: #eccf93; --gold-bg: #453820;
+  }
+  .astro-code, .astro-code span { color: var(--shiki-dark) !important; background-color: transparent !important; }
+}
+* { box-sizing: border-box; }
+html { background: var(--bg); }
+body {
+  margin: 0; min-height: 100dvh; display: flex; flex-direction: column;
+  background: var(--bg); color: var(--text);
+  font: 400 1rem/1.6 'Pretendard Variable', system-ui, sans-serif;
+  overflow-wrap: break-word;
+}
+:lang(ko) { word-break: keep-all; }
+a { color: inherit; text-decoration-color: var(--line-strong); text-underline-offset: .2em; text-decoration-thickness: 1px; }
+a:hover { text-decoration-color: currentColor; }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 4px; }
+img { display: block; max-width: 100%; height: auto; }
+h1, h2, h3 { line-height: 1.3; font-weight: 600; text-wrap: balance; margin: 0; }
+h1 { font-size: 2.5rem; font-weight: 700; line-height: 1.2; letter-spacing: -.02em; }
+.muted { color: var(--muted); font-size: .875rem; }
+
+main { flex: 1; width: 100%; max-width: calc(44.25rem + 2 * var(--pad)); margin: 0 auto; padding: 4rem var(--pad) 5rem; }
+
+.tag { display: inline-block; padding: .05rem .45rem; border-radius: 4px; background: var(--gray-bg); color: var(--gray); font-size: .8125rem; white-space: nowrap; text-decoration: none; }
+.tag.life { background: var(--green-bg); color: var(--green); }
+.tag.tech { background: var(--sky-bg); color: var(--sky); }
+.tag.photo { background: var(--gold-bg); color: var(--gold); }
+
+.prose > * { margin: 0 0 .75rem; }
+.prose > :first-child { margin-top: 0; }
+article > .prose, h1 + .prose { margin-top: 1.5rem; }
+.prose h2 { font-size: 1.5rem; margin: 2rem 0 .5rem; }
+.prose h3 { font-size: 1.25rem; margin: 1.5rem 0 .5rem; }
+.prose a { color: var(--blue-text); }
+.prose li { margin: .25rem 0; }
+.prose blockquote { margin: 1rem 0; padding-left: 1rem; border-left: 3px solid currentColor; }
+.prose blockquote > :last-child { margin-bottom: 0; }
+.prose code { font: .85em/1.6 var(--mono); }
+.prose :not(pre) > code { background: var(--code-bg); color: var(--code); padding: .2em .4em; border-radius: 4px; }
+.prose pre { background: var(--soft) !important; margin: 1rem 0; padding: 1.25rem 1.5rem; border-radius: 8px; overflow-x: auto; }
+.prose table { display: block; overflow-x: auto; border-collapse: collapse; margin: 1rem 0; font-size: .9375rem; }
+.prose :is(th, td) { text-align: left; padding: .45rem .75rem; border: 1px solid var(--line-strong); }
+.prose th { background: var(--soft); font-weight: 500; }
+.prose hr { border: 0; border-top: 1px solid var(--line-strong); margin: 1.5rem 0; }
+.prose figure, .prose p:has(> img:only-child) { margin: 1.25rem 0; }
+.prose img { border-radius: 4px; }
+.prose figcaption { margin-top: .4rem; color: var(--muted); font-size: .875rem; }
+
+@media (max-width: 40rem) {
+  main { padding-top: 2rem; }
+  h1 { font-size: 2rem; }
+}

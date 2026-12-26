@@ -19,14 +19,17 @@ const html = post ? await renderMarkdown(post.body) : '';
 <Base lang={lang} title={post?.title ?? t.posts} description={post?.description || undefined} type="article" data={post && postData(post, lang, Astro.site!)} path={path} otherPath={translated ? path : 'posts/'} hasTranslation={translated}>
   {post ? (
     <article>
-      <header>
-        <h1>{post.title}</h1>
+      <h1>{post.title}</h1>
+      <div class="split">
         <dl class="facts">
-          <dt>{t.date}</dt><dd><time datetime={post.date}>{formatDate(post.date, lang)}</time></dd>
-          <dt>{t.category}</dt><dd><a class:list={['tag', post.category]} href={href(lang, `category/${post.category}/`)}>{t[post.category]}</a></dd>
+          <div><dt>{t.date}</dt><dd><time datetime={post.date}>{formatDate(post.date, lang)}</time></dd></div>
+          <div><dt>{t.category}</dt><dd><a href={href(lang, `category/${post.category}/`)}>{t[post.category]}</a></dd></div>
         </dl>
-      </header>
-      <div class="prose" set:html={html} />
+        <div>
+          {post.description && <p class="lead">{post.description}</p>}
+          <div class="prose" set:html={html} />
+        </div>
+      </div>
     </article>
   ) : <p class="muted">{t[problem ?? 'down']}</p>}
   <p class="back"><a href={href(lang, 'posts/')}>{t.allPosts}</a></p>

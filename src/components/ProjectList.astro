@@ -8,13 +8,15 @@ const { projects, lang, heading: H = 'h2' } = Astro.props;
 <ul class="projects">
   {projects.map((p, i) => {
     const [cover] = p.images;
+    const facts = [p.year, p.tech].filter(Boolean);
     return (
       <li>
-        {cover && <div class="shot" aria-hidden="true"><img src={cover.src} width={cover.w} height={cover.h} alt="" loading={i > 1 ? 'lazy' : 'eager'} /></div>}
         <div class="text">
           <H><a href={href(lang, `projects/${p.slug}/`)}>{p[lang].title}</a></H>
           {p[lang].summary && <p>{p[lang].summary}</p>}
+          {facts.length > 0 && <p class="muted">{facts.map((f) => <span>{f}</span>)}</p>}
         </div>
+        {cover && <div class="shot" aria-hidden="true"><img src={cover.src} width={cover.w} height={cover.h} alt="" loading={i > 1 ? 'lazy' : 'eager'} /></div>}
       </li>
     );
   })}

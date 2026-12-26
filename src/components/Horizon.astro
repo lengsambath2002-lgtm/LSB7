@@ -1,0 +1,33 @@
+---
+// The site's green dot as the sun over a field. It follows the real time in Takeo.
+import { ui, type Lang } from '../site';
+import { HORIZON, RISE, sun } from '../sun';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const now = sun();
+const fields = [68, 73.5, 80.5, 89, 99];
+---
+<figure class="horizon" data-night={!now.day || undefined} style={`--x:${now.x}%;--y:${now.y}%`}>
+  <div class="sky" aria-hidden="true">
+    <svg viewBox="0 0 100 100" preserveAspectRatio="none">
+      <path class="path" d={`M4 ${HORIZON} A46 ${RISE} 0 0 1 96 ${HORIZON}`} />
+      <path class="ground" d={`M0 ${HORIZON}H100`} />
+      {fields.map((y, i) => <path class="field" d={`M0 ${y}H100`} style={`opacity:${0.9 - i * 0.17}`} />)}
+    </svg>
+    <span class="sun"></span>
+  </div>
+  <figcaption>{ui[lang].place} <time>{now.time}</time></figcaption>
+</figure>
+<script>
+  import { sun } from '../sun';
+  const box = document.querySelector<HTMLElement>('.horizon')!;
+  const update = () => {
+    const now = sun();
+    box.style.setProperty('--x', `${now.x}%`);
+    box.style.setProperty('--y', `${now.y}%`);
+    box.toggleAttribute('data-night', !now.day);
+    box.querySelector('time')!.textContent = now.time;
+  };
+  update();
+  setInterval(update, 20_000);
+</script>

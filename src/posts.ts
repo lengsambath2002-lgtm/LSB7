@@ -74,6 +74,6 @@ const codeNames = () => function walk(node: Node) {
 
 let markdown: ReturnType<typeof createMarkdownProcessor> | undefined;
 export async function renderMarkdown(body: string) {
-  markdown ??= createMarkdownProcessor({ remarkPlugins: [codeNames as never], rehypePlugins: [captions as never], shikiConfig: { themes: { light: 'github-light', dark: 'github-dark' } } });
+  markdown ??= createMarkdownProcessor({ remarkPlugins: [codeNames as never], rehypePlugins: [captions as never], shikiConfig: { themes: { light: 'github-light-high-contrast', dark: 'github-dark' } } });
   return (await (await markdown).render(body)).code;
 }
