@@ -51,17 +51,11 @@ Astro.response.headers.set('x-frame-options', 'DENY');
     <main>
       <p id="message" role="status" aria-live="polite"></p>
 
-      <form id="login" class="stack" hidden>
+      <section id="login" class="stack" hidden>
         <h1>Sign in</h1>
-        <div id="google-box" class="stack" hidden>
-          <button id="google" class="plain" type="button">Continue with Google</button>
-          <p class="muted or">or use your user ID</p>
-        </div>
-        <label>User ID <input name="userid" autocomplete="username" autocapitalize="none" spellcheck="false" required /></label>
-        <label>Password <input name="password" type="password" autocomplete="current-password" required /></label>
-        <button type="submit">Sign in</button>
+        <button id="google" type="button">Continue with Google</button>
         <a class="muted" href="/">Back to the blog</a>
-      </form>
+      </section>
 
       <section id="list" hidden>
         <div class="topbar"><button class="side-toggle" type="button" aria-label="Show your pages"><span class="i i-menu"></span></button><span class="crumbs">Posts</span></div>

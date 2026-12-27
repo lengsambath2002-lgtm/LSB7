@@ -9,7 +9,6 @@ interface Row { id: string; lang: Lang; slug: string; title: string; description
 interface Text { id?: string; title: string; description: string; body: string }
 
 const { url, key } = document.body.dataset;
-const login = $<HTMLFormElement>('login');
 const editor = $<HTMLFormElement>('editor');
 const field = (name: string) => editor.elements.namedItem(name) as HTMLInputElement;
 
@@ -79,11 +78,6 @@ function start(url: string, key: string) {
   };
 
   // ---- Sign in ----
-  /** The Google button shows only once Google is switched on in Supabase. */
-  async function offerGoogle() {
-    const settings = await fetch(`${url}/auth/v1/settings`, { headers: { apikey: key } }).then((res) => res.json()).catch(() => null);
-    $('google-box').hidden = !settings?.external?.google;
-  }
   $('google').addEventListener('click', () => run('Opening Google…', async () => {
     const { error } = await supabase.auth.signInWithOAuth({
       provider: 'google',
@@ -112,19 +106,6 @@ function start(url: string, key: string) {
     show('list');
     say(rows.length ? '' : 'No posts yet. Choose New post to write one.');
   }
-  /** Supabase knows accounts by email, so a user ID is stored as the first part of an address nobody can write to. */
-  const accountEmail = (userId: string) => `${userId.trim().toLowerCase()}@lsb7.vercel.app`;
-  login.addEventListener('submit', (event) => {
-    event.preventDefault();
-    const data = new FormData(login);
-    run('Signing in…', async () => {
-      const { error } = await supabase.auth.signInWithPassword({ email: accountEmail(String(data.get('userid'))), password: String(data.get('password')) });
-      if (error) throw new Error(['invalid_credentials', 'validation_failed'].includes(error.code ?? '') ? 'The user ID or password is wrong.' : `Couldn’t sign in: ${error.message}`);
-      login.reset();
-      say();
-      await enter();
-    });
-  });
   $('sign-out').addEventListener('click', () => leave() && run('Signing out…', async () => {
     await supabase.auth.signOut({ scope: 'local' });
     rows = [];
@@ -380,7 +361,6 @@ function start(url: string, key: string) {
     for (const menu of document.querySelectorAll<HTMLDetailsElement>('.menu[open]')) if (!menu.contains(event.target as Node)) menu.open = false;
   });
 
-  offerGoogle();
   run('Loading…', async () => {
     const reason = returnedError();
     say();

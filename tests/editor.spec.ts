@@ -2,14 +2,14 @@ import { expect, test as base, type Page } from '@playwright/test';
 import { posts, projects, select } from './data.mjs';
 
 type Row = Record<string, any>;
-interface Database { posts: Row[]; projects: Row[]; writes: { method: string; row: Row }[]; /** Holds saves back until `release` is called. */ hold(): () => void }
+interface Database { /** Whether the signed-in account may edit. */ owner: boolean; posts: Row[]; projects: Row[]; writes: { method: string; row: Row }[]; /** Holds saves back until `release` is called. */ hold(): () => void }
 
 /** Every test gets its own database inside the browser, so tests can run side by side. */
 const test = base.extend<{ db: Database }>({
   db: async ({ page }, use) => {
     let gate: Promise<void> | undefined;
     const db: Database = {
-      posts: structuredClone(posts), projects: structuredClone(projects), writes: [],
+      owner: true, posts: structuredClone(posts), projects: structuredClone(projects), writes: [],
       hold() { let release = () => {}; gate = new Promise((done) => { release = done; }); return () => { gate = undefined; release(); }; },
     };
     await page.route('http://127.0.0.1:5998/**', async (route) => {
@@ -17,12 +17,14 @@ const test = base.extend<{ db: Database }>({
       const url = new URL(request.url());
       const reply = (body: unknown, status = 200) => route.fulfill({ status, contentType: 'application/json', body: JSON.stringify(body), headers: { 'access-control-allow-origin': '*', 'access-control-allow-headers': request.headers()['access-control-request-headers'] ?? '*', 'access-control-allow-methods': '*' } });
       if (request.method() === 'OPTIONS') return reply({});
-      if (url.pathname === '/auth/v1/token') {
-        const { email, password } = request.postDataJSON();
-        return email === 'writer@lsb7.vercel.app' && password === 'test-only' ? reply(session()) : reply({ code: 400, error_code: 'invalid_credentials', msg: 'Invalid login credentials' }, 400);
+      // Stands in for Google: it sends people straight back with a code, as Supabase does.
+      if (url.pathname === '/auth/v1/authorize') {
+        expect(url.searchParams.get('provider')).toBe('google');
+        return route.fulfill({ contentType: 'text/html', body: `<script>location.replace(${JSON.stringify(`${url.searchParams.get('redirect_to')}?code=test`)})</script>` });
       }
+      if (url.pathname === '/auth/v1/token') return reply(session());
       if (url.pathname.startsWith('/auth/')) return reply({ external: {} });
-      if (url.pathname.endsWith('/rpc/is_owner')) return reply(true);
+      if (url.pathname.endsWith('/rpc/is_owner')) return reply(db.owner);
       const table = url.pathname.endsWith('/posts') ? db.posts : db.projects;
       if (request.method() === 'GET') return reply(select(table, url.searchParams));
       await gate;
@@ -45,9 +47,7 @@ function session() {
 
 async function signIn(page: Page) {
   await page.goto('/admin/');
-  await page.getByLabel('User ID').fill(' Writer ');
-  await page.getByLabel('Password').fill('test-only');
-  await page.getByRole('button', { name: 'Sign in', exact: true }).click();
+  await page.getByRole('button', { name: 'Continue with Google' }).click();
   await expect(page.locator('#list')).toBeVisible();
 }
 const openPost = async (page: Page) => {
@@ -58,13 +58,15 @@ const openProject = (page: Page) => page.locator('#side-projects').getByRole('bu
 
 test.beforeEach(async ({ page, db: _ }) => signIn(page));
 
-test('a wrong user ID or password is refused in plain words', async ({ page }) => {
+test('Google is the only way in, and other accounts are refused', async ({ page, db }) => {
   await page.locator('#sign-out').click();
-  await page.getByLabel('User ID').fill('someone');
-  await page.getByLabel('Password').fill('test-only');
-  await page.getByRole('button', { name: 'Sign in', exact: true }).click();
-  await expect(page.locator('#message')).toHaveText('The user ID or password is wrong.');
   await expect(page.locator('#login')).toBeVisible();
+  await expect(page.locator('#login input')).toHaveCount(0);
+  db.owner = false;
+  await page.getByRole('button', { name: 'Continue with Google' }).click();
+  await expect(page.locator('#message')).toHaveText('This account can’t edit the blog.');
+  await expect(page.locator('#login')).toBeVisible();
+  await expect(page.locator('#list')).toBeHidden();
 });
 
 test('Enter in a field never saves or unpublishes', async ({ page, db }) => {

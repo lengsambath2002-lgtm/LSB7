@@ -99,10 +99,8 @@ textarea { display: block; width: 100%; resize: none; field-sizing: content; }
 #login { max-width: 22rem; margin: 0 auto; padding: 18vh 1.25rem 3rem; }
 #login h1 { font-size: 1.75rem; }
 .stack { display: grid; gap: 1rem; }
-#login label { display: grid; gap: .3rem; font-size: .875rem; color: var(--muted); }
-#login input { min-height: 2.5rem; padding: .4rem .7rem; border: 1px solid var(--line-strong); border-radius: 6px; background: none; color: var(--text); font-size: 1rem; }
 #login button { min-height: 2.5rem; font-size: .9375rem; }
-#login a, .or { text-align: center; margin: 0; }
+#login a { text-align: center; margin: 0; }
 
 #message { position: fixed; z-index: 60; left: 50%; bottom: 1.5rem; translate: -50% 0; width: max-content; max-width: min(34rem, calc(100vw - 2rem)); margin: 0; padding: .6rem 1rem; border-radius: 8px; background: #2f2e2b; color: #fff; font-size: .875rem; box-shadow: var(--shadow); }
 #message:empty { display: none; }

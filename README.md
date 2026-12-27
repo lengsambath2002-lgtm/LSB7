@@ -27,10 +27,10 @@ English is at `/`, Korean at `/ko/`. Posts are stored in Supabase; everything el
 
 ## Who can edit
 
-Only accounts listed in `private.owners` can use the editor. To add one, choose a user ID such as `writer`. Under Authentication in Supabase, add a user with the email `writer@lsb7.vercel.app` and a strong password, and turn on Auto Confirm. The address is only a label: sign in with `writer`, and set a new password in Supabase if you forget it. Then run this in the SQL Editor:
+Only accounts listed in `private.owners` can use the editor. Everyone signs in with Google, which must be switched on under Authentication > Sign In / Providers in Supabase. To add someone, have them try to sign in at `/admin/` once so that Supabase knows the account, then run this in the SQL Editor:
 
 ```sql
-insert into private.owners select id from auth.users where email = 'writer@lsb7.vercel.app';
+insert into private.owners select id from auth.users where email = 'you@example.com';
 ```
 
 ## Publishing
